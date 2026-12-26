@@ -158,7 +158,7 @@ const fx=[];
 const pool=Array.from({length:20},()=>{const l=new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(),new T.Vector3()]),new T.LineBasicMaterial());l.frustumCulled=false;l.visible=false;scene.add(l);return{o:l,t:0}});let pi=0;
 function tracer(a,b,c){const f=pool[pi++%20],p=f.o.geometry.attributes.position;p.setXYZ(0,a.x,a.y,a.z);p.setXYZ(1,b.x,b.y,b.z);p.needsUpdate=true;f.o.material.color.set(c);f.o.visible=true;f.t=.06}
 /* stan */
-const P={p:V(0,0,26),v:V(0,0,0)},keys={};const WP=[{mag:30,cd:.11,dmg:28,rel:1.4,auto:true,n:'Karabin'},{mag:17,cd:.16,dmg:34,rel:1,auto:false,n:'Glock'},{n:'Nóż'},{n:'Snajperka',mag:5,cd:1.2,dmg:100,rel:2.2,price:3000},{n:'Rewolwer',mag:6,cd:.45,dmg:60,rel:1.8,price:1800},{n:'Mina',n0:3,cd:.8,price:2500}];
+const P={p:V(0,0,26),v:V(0,0,0)},keys={};const WP=[{mag:30,cd:.11,dmg:28,rel:1.4,auto:true,n:'Karabin'},{mag:17,cd:.16,dmg:34,rel:1,auto:false,n:'Glock'},{n:'Nóż'},{n:'Snajperka',mag:5,cd:1.2,dmg:100,rel:2.2,price:3000},{n:'Rewolwer',mag:6,cd:.55,dmg:100,rel:1.6,price:1800},{n:'Mina',n0:3,cd:.8,price:2500}];
 const fullAmmo=()=>WP.map(x=>x.mag||x.n0);
 function placeMine(){if(!am[5])return;am[5]--;cool=WP[5].cd;const m=new T.Mesh(new T.CylinderGeometry(.32,.38,.12,12),mat(0x394a2c));m.position.set(P.p.x,P.p.y+.06,P.p.z);const l=new T.Mesh(nadeG,new T.MeshBasicMaterial({color:0xff2020}));l.scale.setScalar(.5);l.position.y=.09;m.add(l);scene.add(m);nl.push({m,mine:0});snd(600,.1,.1)}
 let tab='shop';
@@ -230,10 +230,10 @@ addEventListener('mouseup',e=>{if(e.button===0)fire=false;if(e.button===2)aim=st
 addEventListener('contextmenu',e=>e.preventDefault());addEventListener('blur',()=>{if(state==='play')pause()});
 addEventListener('mousemove',e=>{if(state!=='play'||!(document.pointerLockElement||e.buttons))return;const s=$('sens').value*.001*(aim?(w===3?.25:.6):1);yaw-=e.movementX*s;pitch=Math.max(-1.5,Math.min(1.5,pitch-e.movementY*s))});
 const ray=new T.Raycaster();
-function shoot(){shots++;am[w]--;cool=WP[w].cd;recoil=1;snd(220,.12,.15);const sp=aim?(w===3?0:.004):w===3?.06:.018,d=V(0,0,-1).applyEuler(cam.rotation);d.x+=(R()-.5)*sp;d.y+=(R()-.5)*sp;d.z+=(R()-.5)*sp;d.normalize();
+function shoot(){shots++;am[w]--;cool=WP[w].cd;recoil=w===4?3:1;if(w===4)snd(130,.3,.3);else snd(220,.12,.15);const sp=aim?(w===3?0:.004):w===3?.06:w===4?.004:.018,d=V(0,0,-1).applyEuler(cam.rotation);d.x+=(R()-.5)*sp;d.y+=(R()-.5)*sp;d.z+=(R()-.5)*sp;d.normalize();
 const o=cam.position.clone();ray.set(o,d);ray.far=wallDist(o,d);const hit=ray.intersectObjects(bots.filter(b=>!b.dead).map(b=>b.g),true)[0];
 tracer(flash.getWorldPosition(V(0,0,0)),o.clone().addScaledVector(d,hit?hit.distance:ray.far),0xffe08a);
-if(!hit){hitBarrel(o.clone().addScaledVector(d,ray.far+.02),WP[w].dmg);return}let g=hit.object;while(g.parent!==scene)g=g.parent;const b=bots.find(b=>b.g===g),head=hit.object.userData.head;b.hp-=b.remote?100/30:head?100:WP[w].dmg;b.see=9;
+if(!hit){hitBarrel(o.clone().addScaledVector(d,ray.far+.02),WP[w].dmg);return}let g=hit.object;while(g.parent!==scene)g=g.parent;const b=bots.find(b=>b.g===g),head=hit.object.userData.head;b.hp-=b.remote?(w===4?100:100/30):head?100:WP[w].dmg;b.see=9;
 $('hm').style.opacity=1;$('hm').style.color=b.hp<=0?'#ff5040':'#fff';snd(head?1400:800,.07,.1);if(b.hp<=0)kill(b,head)}
 function botStep(b,dt){if(b.remote)return;const g=b.g,D=DIF[dif],leg=g.parts.legs;
 g.parts.sh.visible=!b.dead;if(b.dead){b.dead+=dt;g.rotation.x=-Math.min(1.5,b.dead*b.dead*9);g.position.y=Math.min(.25,b.dead);if(b.dead>3)spawn(b);return}
@@ -278,7 +278,7 @@ else if(w===2){if((fire||stab)&&cool<=0)melee(!fire)}
 else if(fire&&cool<=0){if(am[w]){shoot();if(!WP[w].auto)fire=false}else reload=WP[w].rel}
 const rl=reload?Math.sin((1-reload/WP[w].rel)*Math.PI):0;
 gun.position.set((aim?0:.24)+Math.cos(bob)*.015*amp,(aim?-.14:-.23)-Math.abs(Math.sin(bob))*.02*amp-rl*.2,-.48+recoil*.06);
-gun.rotation.set(recoil*.07+rl*.8,0,(sliding?.3:0)+rl*.5);flash.visible=recoil>.7;
+gun.rotation.set(recoil*.07+rl*.8,0,(sliding?.3:0)+rl*.5);flash.visible=recoil>(w===4?2.4:.7);
 sw=Math.max(0,sw-dt);if(w===2&&sw){const s=Math.sin(Math.min(1,(1-sw/swd)*1.7)*Math.PI);if(heavy){gun.position.z-=s*.35;gun.position.x-=s*.14;gun.rotation.x-=s*.35}else{gun.position.x-=s*.38;gun.position.y+=s*.07;gun.rotation.y+=s*.7;gun.rotation.z+=s*1.1}}
 if(state!=='play')return;
 bots.forEach(b=>botStep(b,dt));nadeStep(dt);
