@@ -16,6 +16,11 @@ const fresh=()=>({save:{coins:100,own:[0],eq:0},x:{}});
 
 async function api(path,b){
   const err=(m,code=400)=>({code,body:{error:m}});
+  if(path==='/api/code'){
+    const CODES={'og_odkrywca':{coins:2000},'like_@':{coins:1200},'sponsor_gg':{skin:true}};
+    const c=String(b.code||'').trim().toLowerCase();
+    return Object.hasOwn(CODES,c)?{code:200,body:{id:c,...CODES[c]}}:err('Nieprawidłowy kod.');
+  }
   if(path==='/api/save'){
     const s=sessions.get(b.token);if(!s)return err('Sesja wygasła. Zaloguj się ponownie.',401);
     const u=await get(s.key);if(!u)return err('Brak konta.',404);

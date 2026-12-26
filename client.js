@@ -41,7 +41,7 @@ persist=()=>{coinUI();later()};
 xChange=()=>{xs=-1;xh(0);paint('pv',0);later()};
 
 function enter(data){
-  Object.assign(save,{coins:100,own:[0],eq:0,w:[0,1,2],load:[0,1,2]},data&&data.save);
+  Object.assign(save,{coins:100,own:[0],eq:0,w:[0,1,2],load:[0,1,2],used:[]},data&&data.save);
   Object.assign(C,DEF,data&&data.x);
   skin();coinUI();xs=-1;xh(0);
   who.textContent=nick?'Zalogowano jako '+nick:'Grasz jako gość (postęp się nie zapisuje)';
@@ -61,6 +61,32 @@ addEventListener('pagehide',upload);
 ['al','ar'].forEach(i=>$(i).disabled=true);
 fetch('/api/info').then(r=>r.json()).then(i=>{online=i.persistent;['al','ar'].forEach(i=>$(i).disabled=false);
   if(!online)$('ae').textContent='Konto zapisuje się na tym urządzeniu i w tej przeglądarce.'});
+
+/* kody twórcy: lista kodów jest tylko na serwerze */
+css.textContent+='#codes input{width:min(320px,100%);padding:10px;box-sizing:border-box}';
+const kb=document.createElement('button');kb.className='alt';kb.textContent='Kody';$('openq').after(kb);
+const cs=document.createElement('div');cs.className='scr';cs.id='codes';cs.hidden=true;
+cs.innerHTML='<p>Wpisz kod twórcy</p><p class="coins"></p><input id="ci" maxlength="30" autocomplete="off"><p id="cm"></p><button id="cok">Odbierz</button><button id="cb" class="alt">Wróć</button>';
+document.body.append(cs);
+kb.onclick=()=>{$('menu').hidden=true;cs.hidden=false;$('ci').value=$('cm').textContent='';coinUI()};
+$('cb').onclick=()=>{cs.hidden=true;$('menu').hidden=false};
+let busy=false;
+async function redeem(){
+  if(busy)return;busy=true;
+  try{
+    const r=await post('/api/code',{code:$('ci').value});
+    if(save.used.includes(r.id))throw new Error('Ten kod został już wykorzystany.');
+    let msg;
+    if(r.skin){
+      const free=SK.map((s,i)=>i).filter(i=>!save.own.includes(i));
+      if(!free.length)throw new Error('Masz już wszystkie skiny.');
+      const got=free[Math.random()*free.length|0];save.own.push(got);msg='Dostajesz skin: '+SK[got][0]+'!';
+    }else{save.coins+=r.coins;msg='Dostajesz '+r.coins+' coins!'}
+    save.used.push(r.id);persist();$('ci').value='';$('cm').textContent=msg;
+  }catch(e){$('cm').textContent=e.message}
+  busy=false;
+}
+$('cok').onclick=redeem;$('ci').onkeydown=e=>{if(e.key==='Enter')redeem()};
 
 /* nicki nad głowami */
 function tag(text){const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d');
