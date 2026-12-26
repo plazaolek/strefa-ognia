@@ -94,6 +94,15 @@ for(const[x,z]of[[-12,22],[12,-22],[-26,-22],[26,22],[0,12],[0,-12]]){cyl(.1,.14
 for(const s of[-22,22]){box(.3,.03,60,0xe0c070,s,.02,0);box(60,.03,.3,0xe0c070,0,.02,s)}
 for(let i=0;i<22;i++){const a=i/22*6.283,h=14+R()*22,r=85+R()*20;cyl(0,h*.9,h,i%2?0x7a5a66:0x5f4a5e,Math.cos(a)*r,h/2-2,Math.sin(a)*r)}
 scene.add(new T.Mesh(new T.SphereGeometry(150,24,16),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,vertexShader:'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 d;void main(){vec3 c=mix(vec3(.91,.635,.48),vec3(.24,.36,.6),smoothstep(0.,.5,d.y));float s=max(dot(d,normalize(vec3(25.,20.,12.))),0.);c+=vec3(1.,.85,.55)*(smoothstep(.998,.999,s)+pow(s,60.)*.4);gl_FragColor=vec4(c,1.);}'})));
+/* domy: drzwi od strony środka mapy, okna z pozostałych stron */
+for(const[x,z,wc,rc]of[[-36,-18,0xd8c3a0,0x9c3b2e],[36,18,0xc9d3d6,0x3d5a80],[-22,36,0xe0b07a,0x5a3d2b],[22,-36,0xbfcf9e,0x8a2f3f],[-36,20,0xc9d3d6,0x5a3d2b],[36,-20,0xd8c3a0,0x3d5a80]]){
+const f=z>0?-1:1,top=(w,d,px,pz)=>box(w,.8,d,wc,px,2.8,pz);
+for(const s of[-1,1])solid(x+2.55*s,z+3.5*f,2.9,3.2,.4,wc);top(2.2,.4,x,z+3.5*f);
+for(const s of[-1,1])solid(x+2.6*s,z-3.5*f,2.8,3.2,.4,wc);solid(x,z-3.5*f,2.4,1.1,.4,wc);top(2.4,.4,x,z-3.5*f);
+for(const k of[-1,1]){const px=x+3.8*k;for(const s of[-1,1])solid(px,z+2.35*s,.4,3.2,2.3,wc);solid(px,z,.4,1.1,2.4,wc);top(.4,2.4,px,z);box(.55,.1,2.5,0x55361c,px,1.15,z)}
+for(const s of[-1.18,1.18])box(.16,2.4,.5,0x55361c,x+s,1.2,z+3.5*f);box(2.5,.16,.5,0x55361c,x,2.45,z+3.5*f);
+box(7.6,.05,6.6,0x8a6a48,x,.03,z);solid(x+2.6,z-2.4*f,1.4,.9,1,0x6b4a2f);
+mesh(new T.ConeGeometry(1,1,4).rotateY(Math.PI/4).scale(6.4,2.6,5.6),rc,x,4.5,z);box(.7,1.8,.7,0x6d4c41,x+2,4.7,z-1)}
 const arena=bake(scene,scene.children.filter(o=>o.isMesh&&o.material.isMeshLambertMaterial));arena.castShadow=arena.receiveShadow=true;
 const blobG=new T.CircleGeometry(.55,12),blobM=new T.MeshBasicMaterial({color:0,transparent:true,opacity:.35,depthWrite:false});
 /* żołnierz */
