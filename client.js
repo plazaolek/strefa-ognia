@@ -41,7 +41,7 @@ persist=()=>{coinUI();later()};
 xChange=()=>{xs=-1;xh(0);paint('pv',0);later()};
 
 function enter(data){
-  Object.assign(save,{coins:100,own:[0],eq:0},data&&data.save);
+  Object.assign(save,{coins:100,own:[0],eq:0,w:[0,1,2],load:[0,1,2]},data&&data.save);
   Object.assign(C,DEF,data&&data.x);
   skin();coinUI();xs=-1;xh(0);
   who.textContent=nick?'Zalogowano jako '+nick:'Grasz jako gość (postęp się nie zapisuje)';
