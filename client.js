@@ -31,10 +31,12 @@ $('menu').prepend(who);$('menu').append(out);
 
 const post=(url,body,extra)=>fetch(url,{method:'POST',body:JSON.stringify(body),...extra}).then(async r=>{const j=await r.json();if(!r.ok)throw new Error(j.error);return j});
 function upload(){if(!nick||!timer)return;
-  if(!online){clearTimeout(timer);timer=null;try{store(acc,{...load()[acc],data:{save,x:C}})}catch(e){who.textContent='Nie udało się zapisać postępu.'}return}
+  if(!online){clearTimeout(timer);timer=null;try{const old=load()[acc],o=(old.data&&old.data.save)||{};
+    for(const k of['w','own','used'])save[k]=[...new Set([...(o[k]||[]),...(save[k]||[])])];store(acc,{...old,data:{save,x:C}})}catch(e){who.textContent='Nie udało się zapisać postępu.'}return}
   clearTimeout(timer);timer=null;
   post('/api/save',{token,data:{save,x:C}},{keepalive:true}).catch(e=>{who.textContent='Nie zapisano: '+e.message})}
-function later(){if(!nick)return;clearTimeout(timer);timer=setTimeout(upload,800)}
+function later(){if(!nick)return;clearTimeout(timer);timer=setTimeout(upload,800);if(!online)upload()}
+window.saveInfo=()=>nick?'Zapis na koncie '+nick+'.':'Grasz jako gość: to się nie zapisze!';
 
 /* zapis idzie na konto, a nie do przeglądarki; gość nie zapisuje nic */
 persist=()=>{coinUI();later()};
