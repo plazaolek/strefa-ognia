@@ -55,7 +55,7 @@ button.alt{background:#2b4757;color:var(--ink);font-size:20px}
 <button id="openw" class="alt">Sklep z bronią</button>
 <button id="openq" class="alt">Ekwipunek</button>
 <button id="openx" class="alt">Ustawienia celownika</button>
-<p>WASD ruch, Shift sprint, spacja skok, C ślizg (w biegu), Ctrl kucanie, LPM strzał, PPM celowanie, R przeładowanie, 1 karabin, 2 Glock, 3 nóż (LPM cięcie, PPM pchnięcie, podwójny skok), rolka zmiana broni, G granat, P pauza. Potrzebne są mysz i klawiatura.</p>
+<p>WASD ruch, Shift sprint, spacja skok, C ślizg (w biegu), Ctrl kucanie, LPM strzał, PPM celowanie, R przeładowanie, 1 karabin, 2 Glock, 3 nóż (LPM cięcie, PPM pchnięcie, podwójny skok), rolka zmiana broni, F szybki nóż, G granat, P pauza. Potrzebne są mysz i klawiatura.</p>
 </div>
 <div class="scr" id="arm" hidden><p id="atitle"></p><p class="coins"></p><div id="alist" style="display:flex;flex-direction:column;gap:8px"></div><p id="amsg"></p><button id="aback">Wróć</button></div>
 <div class="scr" id="shop" hidden><p class="coins"></p><div id="strip"><div id="reel"></div></div><p id="won">Szanse: zwykły 60%, rzadki 27%, epicki 10%, legendarny 3%. Duplikat zwraca 30 coins.</p><button id="case">Otwórz skrzynkę (200 coins)</button><p>Twoje skiny <span id="cnt"></span> (kliknij, aby założyć)</p><div id="inv"></div><button id="back" class="alt">Wróć</button></div>
@@ -226,7 +226,7 @@ else if(on){if(save.load.length>1)save.load=save.load.filter(k=>k!==i);else msg=
 persist();armory();$('amsg').textContent=msg+(window.saveInfo?' '+window.saveInfo():'')};L.append(b)})}
 for(const[id,t]of[['openw','shop'],['openq','eq']])$(id).onclick=()=>{tab=t;$('menu').hidden=true;$('arm').hidden=false;$('amsg').textContent='';coinUI();armory()};
 $('aback').onclick=()=>{$('arm').hidden=true;$('menu').hidden=false};
-let crouch=false,burst=false,stab=false,dj=true,sw=0,swd=1,heavy=false,wheelAt=0;
+let quick=0,prevW=0,crouch=false,burst=false,stab=false,dj=true,sw=0,swd=1,heavy=false,wheelAt=0;
 function melee(h){heavy=h;cool=swd=sw=h?.9:.45;snd(h?300:450,.12,.06);const f=V(0,0,-1).applyEuler(cam.rotation);const wd=wallDist(cam.position,f);if(wd<2.7)hitBarrel(cam.position.clone().addScaledVector(f,wd+.02),h?100:55);
 for(const b of bots){if(b.dead)continue;const d=b.g.position.clone();d.y+=1.2;d.sub(cam.position);const l=d.length();d.normalize();if(l>2.7||d.dot(f)<.65||wallDist(cam.position,d)<l)continue;
 b.hp-=h?100:55;b.see=9;$('hm').style.opacity=1;$('hm').style.color=b.hp<=0?'#ff5040':'#fff';snd(900,.08,.12);if(b.hp<=0)kill(b,false);break}}
@@ -248,7 +248,7 @@ setTimeout(()=>{opening=false;$('won').textContent='Wypadł skin '+SK[got][0]+(d
 $('open').onclick=()=>{$('menu').hidden=true;$('shop').hidden=false;try{ac=ac||new AudioContext()}catch(e){}inv()};$('back').onclick=()=>{$('shop').hidden=true;$('menu').hidden=false};
 $('q').onchange=()=>{ren.setPixelRatio(+$('q').value);size()};
 function equipW(){r0.visible=w===0;r1.visible=w===1;r2.visible=w===2;r3.visible=w===3;r4.visible=w===4;r5.visible=w===5;r6.visible=w===6;flash.position.z=[-.72,-.24,0,-1.1,-.36,0,-.6][w]}
-function swap(i){if(i!==undefined&&i!==w){w=i;reload=0;cool=.3;fire=aim=stab=burst=false;recoil=sw=0;equipW()}}
+function swap(i){if(i!==undefined&&i!==w){quick=0;w=i;reload=0;cool=.3;fire=aim=stab=burst=false;recoil=sw=0;equipW()}}
 function kill(b,head){b.dead=.01;kills++;const c=head?15:10;save.coins+=c;earned+=c;if(kills%5===0)nades++;if(kills===20){save.coins+=100;earned+=100}persist();if(kills===20)menu('Wygrana','Arena czysta. Zdobyte coins: '+earned+'.')}
 const nadeG=new T.SphereGeometry(.12,8,6),boomG=new T.SphereGeometry(1,12,8);
 function throwNade(){if(!nades)return;nades--;const m=new T.Mesh(nadeG,mat(0x3f5a2a));m.position.copy(cam.position);const v=V(0,0,-1).applyEuler(cam.rotation).multiplyScalar(16);v.y+=3;scene.add(m);nl.push({m,v,t:2})}
@@ -273,7 +273,7 @@ let bots=[],state='menu',am=[30,17],w=0,nades=3,earned=0,nl=[],yaw=0,pitch=0,hp,
 const DIF=[{acc:.22,react:.9,dmg:7,gap:.75},{acc:.36,react:.6,dmg:9,gap:.55},{acc:.52,react:.38,dmg:11,gap:.42}];
 function spot(){let x,z;do{x=R()*80-40;z=R()*80-40}while(blocked(x,z,0,1)||Math.hypot(x-P.p.x,z-P.p.z)<18);return[x,z]}
 function spawn(b){const[x,z]=spot();b.g.position.set(x,0,z);b.g.rotation.set(0,0,0);b.g.rotation.order='YXZ';Object.assign(b,{spr:false,burn:0,sprT:1+R()*3,hp:100,dead:0,see:0,cd:0,side:R()<.5?1:-1,turn:1,walk:R()*6})}
-function start(){leaveMP();$('play').hidden=false;bots.forEach(b=>scene.remove(b.g));dif=+$('dif').value;P.p.set(0,0,26);P.v.set(0,0,0);yaw=pitch=0;hp=100;am=fullAmmo();burst=false;w=save.load[0];nades=3;earned=0;nl.forEach(n=>scene.remove(n.m));nl=[];equipW();barrels.forEach(b=>{if(!b.live){scene.add(b.g);solids.push(b.s);b.live=true}b.hp=80;b.fuse=0});ren.shadowMap.needsUpdate=true;kills=0;reload=cool=slide=slideCd=hurt=0;
+function start(){leaveMP();$('play').hidden=false;bots.forEach(b=>scene.remove(b.g));dif=+$('dif').value;P.p.set(0,0,26);P.v.set(0,0,0);yaw=pitch=0;hp=100;am=fullAmmo();burst=false;quick=0;w=save.load[0];nades=3;earned=0;nl.forEach(n=>scene.remove(n.m));nl=[];equipW();barrels.forEach(b=>{if(!b.live){scene.add(b.g);solids.push(b.s);b.live=true}b.hp=80;b.fuse=0});ren.shadowMap.needsUpdate=true;kills=0;reload=cool=slide=slideCd=hurt=0;
 bots=Array.from({length:+$('num').value},(_,i)=>{const b={g:soldier([0xb23b35,0x3566a8,0x6b7f35][i%3])};scene.add(b.g);spawn(b);return b});resume()}
 function lock(){try{const p=ren.domElement.requestPointerLock();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
 function resume(){state='play';$('menu').hidden=true;$('hud').hidden=false;document.activeElement.blur();try{ac=ac||new AudioContext();ac.resume()}catch(e){}lock()}
@@ -283,7 +283,7 @@ $('play').onclick=start;$('res').onclick=resume;
 $('home').onclick=()=>{leaveMP();$('play').hidden=$('mp').hidden=$('openw').hidden=$('openq').hidden=false;$('res').hidden=true;state='menu';bots.forEach(b=>scene.remove(b.g));bots=[];nl.forEach(n=>scene.remove(n.m));nl=[];$('hud').hidden=$('home').hidden=true;$('ttl').textContent='Strefa Ognia';$('msg').textContent='Wyeliminuj 20 botów, zanim one wyeliminują ciebie.';$('play').textContent='Graj';$('play').className=''};
 document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement)locked=true;else if(locked){locked=false;if(state==='play')pause()}});
 addEventListener('beforeunload',e=>{if(state==='play'){e.preventDefault();e.returnValue=''}});
-addEventListener('keydown',e=>{if(state!=='play')return;if(e.ctrlKey)e.preventDefault();keys[e.code]=true;if(e.code==='Space'){e.preventDefault();if(!e.repeat&&w===2&&dj&&P.p.y>floorAt(P.p.x,P.p.z,P.p.y)+.05){P.v.y=7.2;dj=false;slide=0;snd(380,.15,.08)}}if(e.code==='KeyP'||e.code==='Escape')pause();if(e.code==='KeyR'&&am[w]<WP[w].mag&&!reload){reload=WP[w].rel;burst=false}if(e.code==='Digit1')swap(save.load[0]);if(e.code==='Digit2')swap(save.load[1]);if(e.code==='Digit3')swap(save.load[2]);if(e.code==='KeyG'&&!e.repeat)throwNade();
+addEventListener('keydown',e=>{if(state!=='play')return;if(e.ctrlKey)e.preventDefault();keys[e.code]=true;if(e.code==='Space'){e.preventDefault();if(!e.repeat&&w===2&&dj&&P.p.y>floorAt(P.p.x,P.p.z,P.p.y)+.05){P.v.y=7.2;dj=false;slide=0;snd(380,.15,.08)}}if(e.code==='KeyP'||e.code==='Escape')pause();if(e.code==='KeyR'&&am[w]<WP[w].mag&&!reload){reload=WP[w].rel;burst=false}if(e.code==='Digit1')swap(save.load[0]);if(e.code==='Digit2')swap(save.load[1]);if(e.code==='Digit3')swap(save.load[2]);if(e.code==='KeyG'&&!e.repeat)throwNade();if(e.code==='KeyF'&&!e.repeat&&!quick&&w!==2){const back=w;swap(2);melee(false);cool=sw=swd=.4;prevW=back;quick=.4}else if(e.code==='KeyF'&&!e.repeat&&w===2&&!quick&&cool<=0)melee(false);
 if(e.code==='KeyC'&&slide<=0&&P.p.y<=floorAt(P.p.x,P.p.z,P.p.y)+.05&&Math.hypot(P.v.x,P.v.z)>4){slide=.85;slideCd=1.4;const s=14/Math.hypot(P.v.x,P.v.z);P.v.x*=s;P.v.z*=s;snd(90,.5,.12)}});
 addEventListener('keyup',e=>keys[e.code]=false);
 ren.domElement.addEventListener('mousedown',e=>{if(state!=='play')return;if(!document.pointerLockElement)lock();if(e.button===0)fire=true;if(e.button===2){if(w===2)stab=true;else if(w===4){if(!reload&&am[4])burst=true}else aim=true}});
@@ -334,6 +334,7 @@ cam.position.set(P.p.x,P.p.y+eye+Math.sin(bob*2)*.04*amp,P.p.z);
 cam.rotation.set(pitch+recoil*.012,yaw,sliding?.07:0);
 cam.fov+=((aim?(w===3?22:55):sliding?92:speed>6&&mv>7?86:78)-cam.fov)*Math.min(1,dt*10);cam.updateProjectionMatrix();
 cool-=dt;recoil=Math.max(0,recoil-dt*9);
+if(quick>0&&(quick-=dt)<=0){quick=0;swap(prevW);cool=.1}
 if(reload){reload-=dt;if(reload<=0){reload=0;am[w]=WP[w].mag}}
 else if(burst&&w===4){if(cool<=0){if(am[4]){shoot();cool=.1}if(!am[4])burst=false}}
 else if(w===6){if(fire&&cool<=0){if(am[6])spray();else reload=WP[6].rel}}
