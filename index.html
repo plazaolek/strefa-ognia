@@ -55,7 +55,7 @@ button.alt{background:#2b4757;color:var(--ink);font-size:20px}
 <button id="openw" class="alt">Sklep z bronią</button>
 <button id="openq" class="alt">Ekwipunek</button>
 <button id="openx" class="alt">Ustawienia celownika</button>
-<p>WASD ruch, Shift sprint, spacja skok, C ślizg (w biegu), LPM strzał, PPM celowanie, R przeładowanie, 1 karabin, 2 Glock, 3 nóż (LPM cięcie, PPM pchnięcie, podwójny skok), rolka zmiana broni, G granat, P pauza. Potrzebne są mysz i klawiatura.</p>
+<p>WASD ruch, Shift sprint, spacja skok, C ślizg (w biegu), Ctrl kucanie, LPM strzał, PPM celowanie, R przeładowanie, 1 karabin, 2 Glock, 3 nóż (LPM cięcie, PPM pchnięcie, podwójny skok), rolka zmiana broni, G granat, P pauza. Potrzebne są mysz i klawiatura.</p>
 </div>
 <div class="scr" id="arm" hidden><p id="atitle"></p><p class="coins"></p><div id="alist" style="display:flex;flex-direction:column;gap:8px"></div><p id="amsg"></p><button id="aback">Wróć</button></div>
 <div class="scr" id="shop" hidden><p class="coins"></p><div id="strip"><div id="reel"></div></div><p id="won">Szanse: zwykły 60%, rzadki 27%, epicki 10%, legendarny 3%. Duplikat zwraca 30 coins.</p><button id="case">Otwórz skrzynkę (200 coins)</button><p>Twoje skiny <span id="cnt"></span> (kliknij, aby założyć)</p><div id="inv"></div><button id="back" class="alt">Wróć</button></div>
@@ -226,7 +226,7 @@ else if(on){if(save.load.length>1)save.load=save.load.filter(k=>k!==i);else msg=
 persist();armory();$('amsg').textContent=msg+(window.saveInfo?' '+window.saveInfo():'')};L.append(b)})}
 for(const[id,t]of[['openw','shop'],['openq','eq']])$(id).onclick=()=>{tab=t;$('menu').hidden=true;$('arm').hidden=false;$('amsg').textContent='';coinUI();armory()};
 $('aback').onclick=()=>{$('arm').hidden=true;$('menu').hidden=false};
-let burst=false,stab=false,dj=true,sw=0,swd=1,heavy=false,wheelAt=0;
+let crouch=false,burst=false,stab=false,dj=true,sw=0,swd=1,heavy=false,wheelAt=0;
 function melee(h){heavy=h;cool=swd=sw=h?.9:.45;snd(h?300:450,.12,.06);const f=V(0,0,-1).applyEuler(cam.rotation);const wd=wallDist(cam.position,f);if(wd<2.7)hitBarrel(cam.position.clone().addScaledVector(f,wd+.02),h?100:55);
 for(const b of bots){if(b.dead)continue;const d=b.g.position.clone();d.y+=1.2;d.sub(cam.position);const l=d.length();d.normalize();if(l>2.7||d.dot(f)<.65||wallDist(cam.position,d)<l)continue;
 b.hp-=h?100:55;b.see=9;$('hm').style.opacity=1;$('hm').style.color=b.hp<=0?'#ff5040':'#fff';snd(900,.08,.12);if(b.hp<=0)kill(b,false);break}}
@@ -282,8 +282,9 @@ const pause=()=>{menu('Pauza',mp?'Arena trwa dalej, możesz zostać trafiony.':'
 $('play').onclick=start;$('res').onclick=resume;
 $('home').onclick=()=>{leaveMP();$('play').hidden=$('mp').hidden=$('openw').hidden=$('openq').hidden=false;$('res').hidden=true;state='menu';bots.forEach(b=>scene.remove(b.g));bots=[];nl.forEach(n=>scene.remove(n.m));nl=[];$('hud').hidden=$('home').hidden=true;$('ttl').textContent='Strefa Ognia';$('msg').textContent='Wyeliminuj 20 botów, zanim one wyeliminują ciebie.';$('play').textContent='Graj';$('play').className=''};
 document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement)locked=true;else if(locked){locked=false;if(state==='play')pause()}});
-addEventListener('keydown',e=>{if(state!=='play')return;keys[e.code]=true;if(e.code==='Space'){e.preventDefault();if(!e.repeat&&w===2&&dj&&P.p.y>floorAt(P.p.x,P.p.z,P.p.y)+.05){P.v.y=7.2;dj=false;slide=0;snd(380,.15,.08)}}if(e.code==='KeyP'||e.code==='Escape')pause();if(e.code==='KeyR'&&am[w]<WP[w].mag&&!reload){reload=WP[w].rel;burst=false}if(e.code==='Digit1')swap(save.load[0]);if(e.code==='Digit2')swap(save.load[1]);if(e.code==='Digit3')swap(save.load[2]);if(e.code==='KeyG'&&!e.repeat)throwNade();
-if(e.code==='KeyC'&&!slideCd&&slide<=0&&P.p.y<=floorAt(P.p.x,P.p.z,P.p.y)+.05&&Math.hypot(P.v.x,P.v.z)>4){slide=.85;slideCd=1.4;const s=14/Math.hypot(P.v.x,P.v.z);P.v.x*=s;P.v.z*=s;snd(90,.5,.12)}});
+addEventListener('beforeunload',e=>{if(state==='play'){e.preventDefault();e.returnValue=''}});
+addEventListener('keydown',e=>{if(state!=='play')return;if(e.ctrlKey)e.preventDefault();keys[e.code]=true;if(e.code==='Space'){e.preventDefault();if(!e.repeat&&w===2&&dj&&P.p.y>floorAt(P.p.x,P.p.z,P.p.y)+.05){P.v.y=7.2;dj=false;slide=0;snd(380,.15,.08)}}if(e.code==='KeyP'||e.code==='Escape')pause();if(e.code==='KeyR'&&am[w]<WP[w].mag&&!reload){reload=WP[w].rel;burst=false}if(e.code==='Digit1')swap(save.load[0]);if(e.code==='Digit2')swap(save.load[1]);if(e.code==='Digit3')swap(save.load[2]);if(e.code==='KeyG'&&!e.repeat)throwNade();
+if(e.code==='KeyC'&&slide<=0&&P.p.y<=floorAt(P.p.x,P.p.z,P.p.y)+.05&&Math.hypot(P.v.x,P.v.z)>4){slide=.85;slideCd=1.4;const s=14/Math.hypot(P.v.x,P.v.z);P.v.x*=s;P.v.z*=s;snd(90,.5,.12)}});
 addEventListener('keyup',e=>keys[e.code]=false);
 ren.domElement.addEventListener('mousedown',e=>{if(state!=='play')return;if(!document.pointerLockElement)lock();if(e.button===0)fire=true;if(e.button===2){if(w===2)stab=true;else if(w===4){if(!reload&&am[4])burst=true}else aim=true}});
 addEventListener('mouseup',e=>{if(e.button===0)fire=false;if(e.button===2)aim=stab=false});
@@ -314,7 +315,8 @@ const from=o.clone().addScaledVector(t,1);from.y-=.4;const to=cam.position.clone
 if(R()<ch){to.y-=.3;hp-=D.dmg;hurt=4;$('dmg').style.opacity=1}else{to.x+=(R()<.5?-1:1)*(.6+R());to.y+=R()-.4}
 tracer(from,to,0xff6a3d);snd(150,.14,Math.max(.02,.12-dist*.002))}}
 function step(dt){
-const f=(keys.KeyW?1:0)-(keys.KeyS?1:0),r=(keys.KeyD?1:0)-(keys.KeyA?1:0),n=Math.hypot(f,r)||1,sn=Math.sin(yaw),cs=Math.cos(yaw);
+crouch=!!(keys.ControlLeft||keys.ControlRight)&&slide<=0;
+const f=crouch?0:(keys.KeyW?1:0)-(keys.KeyS?1:0),r=crouch?0:(keys.KeyD?1:0)-(keys.KeyA?1:0),n=Math.hypot(f,r)||1,sn=Math.sin(yaw),cs=Math.cos(yaw);
 const speed=keys.ShiftLeft&&f>0&&!aim?9:aim?3.5:6,ground=P.p.y<=floorAt(P.p.x,P.p.z,P.p.y)+.02;
 slide-=dt;slideCd=Math.max(0,slideCd-dt);
 if(slide>0){const k=Math.exp(-dt*.9);P.v.x*=k;P.v.z*=k}else{const k=Math.min(1,dt*(ground?12:2));if(ground||f||r){P.v.x+=((-sn*f+cs*r)/n*speed-P.v.x)*k;P.v.z+=((-cs*f-sn*r)/n*speed-P.v.z)*k}}
@@ -326,7 +328,7 @@ if(!blocked(P.p.x,nz,P.p.y,.35))P.p.z=nz;else P.v.z=0;
 const fl=floorAt(P.p.x,P.p.z,P.p.y);P.p.y+=P.v.y*dt;for(const s of solids)if(s.y0&&P.v.y>0&&P.p.x>s.x0-.3&&P.p.x<s.x1+.3&&P.p.z>s.z0-.3&&P.p.z<s.z1+.3&&P.p.y<s.y0&&P.p.y+1.75>s.y0){P.p.y=s.y0-1.75;P.v.y=0}
 if(P.p.y<=fl){P.p.y=fl;P.v.y=0}
 const sliding=slide>0,mv=Math.hypot(P.v.x,P.v.z);
-eye+=((sliding?.85:1.65)-eye)*Math.min(1,dt*12);if(ground&&!sliding)bob+=dt*mv*1.5;
+eye+=((sliding?.85:crouch?1.05:1.65)-eye)*Math.min(1,dt*12);if(ground&&!sliding)bob+=dt*mv*1.5;
 const amp=ground&&!sliding?Math.min(1,mv/6):0;
 cam.position.set(P.p.x,P.p.y+eye+Math.sin(bob*2)*.04*amp,P.p.z);
 cam.rotation.set(pitch+recoil*.012,yaw,sliding?.07:0);
@@ -385,12 +387,12 @@ b.ehp=num(q.hp);
 let hit=dmg-b.h;if(hit<0)hit=dmg;b.h=dmg;if(hit>0&&!deadT&&safe<=0){hp-=hit;hurt=4;killer=p.peer;kName=String(q.n||'Gracz');kWep=num(q.hw&&q.hw[me.peer]);$('dmg').style.opacity=1}
 const k=num(q.kb&&q.kb[me.peer]);if(k>b.k){kills+=k-b.k;save.coins+=10*(k-b.k);persist();note('+1 KILL');snd(1600,.25,.12)}b.k=k;if(q.kf&&q.kf[0]!==b.f){b.f=q.kf[0];feed(q.kf)}
 const g=b.g,moving=g.position.distanceTo(to)>.08;g.position.lerp(to,Math.min(1,dt*14));g.rotation.y=num(q.r)+Math.PI;b.walk+=dt*11;g.parts.legs.forEach((l,i)=>{const s=moving?Math.sin(b.walk+i*Math.PI):0;l.rotation.x=s*.65;l.knee.rotation.x=Math.max(0,-s)*.9});
-b.dead=q.a&&!(window.duelId&&q.t===window.duelTeam)?0:1;g.visible=!!q.a;
+b.dead=q.a&&!(window.duelId&&q.t===window.duelTeam)?0:1;g.visible=!!q.a;g.scale.y=q.c?.7:1;
 if(num(q.s)>b.s){const o=to.clone();o.y+=1.4;const d=V(0,0,-1).applyEuler(new T.Euler(num(q.p),num(q.r),0,'YXZ'));tracer(o,o.clone().addScaledVector(d,wallDist(o,d)),0xff6a3d);snd(180,.1,.06)}b.s=num(q.s);
 if(q.b&&q.b[0]!==b.bn){b.bn=q.b[0];const m=new T.Mesh(boomG,new T.MeshBasicMaterial({color:0xffa030,transparent:true}));m.position.set(num(q.b[1]),num(q.b[2]),num(q.b[3]));scene.add(m);nl.push({m,boom:0});snd(110,.7,.2)}}
 safe-=dt;if(!deadT&&hp<.5){if(killer)kb[killer]=(kb[killer]||0)+1;deaths++;deadT=.001;kf=[deaths,killer?kName:'',kWep,window.myNick||'Gracz'];feed(kf)}
 if(deadT){hp=0;hurt=1;fire=burst=false;nades=0;P.v.set(0,0,0);note('Zginąłeś');deadT-=dt;if(deadT<=0){deadT=0;hp=100;hurt=0;safe=2;killer=null;am=fullAmmo();nades=3;reload=0;place()}}
-if((sendT-=dt)<=0){sendT=.07;for(const k in mh)if(!all.some(p=>p.peer===k))delete mh[k];const r=v=>Math.round(v*100)/100;room.presence({g:{x:r(P.p.x),y:r(P.p.y),z:r(P.p.z),r:r(yaw),p:r(pitch),a:deadT?0:1,hp:Math.ceil(hp),s:shots,d:deaths,m:window.duelId||0,by:killer,kb,hw:mhw,kf,h:mh,b:boom}}).catch(()=>{})}
+if((sendT-=dt)<=0){sendT=.07;for(const k in mh)if(!all.some(p=>p.peer===k))delete mh[k];const r=v=>Math.round(v*100)/100;room.presence({g:{x:r(P.p.x),y:r(P.p.y),z:r(P.p.z),r:r(yaw),p:r(pitch),a:deadT?0:1,hp:Math.ceil(hp),s:shots,d:deaths,m:window.duelId||0,c:crouch?1:0,by:killer,kb,hw:mhw,kf,h:mh,b:boom}}).catch(()=>{})}
 $('sc').textContent='Kille '+kills+', zgony '+deaths+', graczy na arenie '+(others.length+1)+', FPS '+fps}
 setInterval(()=>{if(mp&&document.hidden)netStep(1)},1000);
 let last=0,fps=0,frames=0,since=0;
