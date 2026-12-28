@@ -128,6 +128,14 @@ window.onNet=m=>{
   if(m.lost){if(queued){searching(false);$('dm').textContent='Utracono połączenie.'}else if(match)result('Rozłączono','Utracono połączenie z serwerem.')}
 };
 
+/* muzyka w tle: plik muzyka.mp3 obok server.js */
+{const song=new Audio('/muzyka.mp3');song.loop=true;
+const lab=document.createElement('label'),sl=document.createElement('input');sl.type='range';sl.min=0;sl.max=100;
+let v=40;try{const x=localStorage.getItem('so_music');if(x!==null)v=+x}catch(e){}
+sl.value=v;song.volume=v/100;lab.append('Muzyka',sl);$('sens').parentNode.after(lab);
+sl.oninput=()=>{song.volume=sl.value/100;try{localStorage.setItem('so_music',sl.value)}catch(e){}};
+const go=()=>{if(song.paused)song.play().catch(()=>{})};addEventListener('pointerdown',go);addEventListener('keydown',go)}
+
 /* nicki nad głowami */
 function tag(text){const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d');
   x.font='bold 36px sans-serif';x.textAlign='center';x.lineWidth=6;x.strokeText(text,128,44);x.fillStyle='#fff';x.fillText(text,128,44);

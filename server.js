@@ -63,6 +63,7 @@ const client=fs.readFileSync(__dirname+'/client.js','utf8');
 
 const send=(res,code,type,body)=>{res.writeHead(code,{'content-type':type+'; charset=utf-8','cache-control':'no-store'});res.end(body)};
 const server=http.createServer((req,res)=>{
+  if(req.url==='/muzyka.mp3')return fs.readFile(__dirname+'/muzyka.mp3',(e,d)=>{if(e){res.writeHead(404);return res.end()}res.writeHead(200,{'content-type':'audio/mpeg','content-length':d.length});res.end(d)});
   if(req.url==='/client.js')return send(res,200,'text/javascript',client);
   if(req.url==='/api/info')return send(res,200,'application/json',JSON.stringify({persistent}));
   if(req.method==='POST'&&req.url.startsWith('/api/')){
