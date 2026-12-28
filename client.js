@@ -120,7 +120,9 @@ function result(title,text){$('home').onclick();if(document.pointerLockElement)d
 window.onNet=m=>{
   if(m.queue&&queued)$('dm').textContent='Szukam graczy: '+m.queue.have+' / '+m.queue.need;
   if(m.match)startDuel(m.match);
-  if(m.score)score=m.score;
+  if(m.score&&match){score=m.score;
+    /* nowa runda: wszyscy na swoje spawny */
+    hp=100;hurt=0;am=fullAmmo();reload=0;burst=fire=false;nades=3;deadT=0;safe=1.5;nl.forEach(n=>scene.remove(n.m));nl=[];place();note('Powrót na spawn')}
   if(m.over&&match&&m.over.id===match.id){const t=match.team,won=m.over.winner===t;if(won){save.coins+=100;persist()}
     result(won?'Wygrana!':'Porażka','Wynik '+m.over.score[t]+' : '+m.over.score[1-t]+(won?'. +100 coins.':'.'))}
   if(m.lost){if(queued){searching(false);$('dm').textContent='Utracono połączenie.'}else if(match)result('Rozłączono','Utracono połączenie z serwerem.')}

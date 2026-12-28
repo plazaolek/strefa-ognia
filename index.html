@@ -106,6 +106,20 @@ for(const k of[-1,1]){const px=x+3.8*k;for(const s of[-1,1])solid(px,z+2.35*s,.4
 for(const s of[-1.18,1.18])box(.16,2.4,.5,0x55361c,x+s,1.2,z+3.5*f);box(2.5,.16,.5,0x55361c,x,2.45,z+3.5*f);
 box(7.6,.05,6.6,0x8a6a48,x,.03,z);solid(x+2.6,z-2.4*f,1.4,.9,1,0x6b4a2f);
 mesh(new T.ConeGeometry(1,1,4).rotateY(Math.PI/4).scale(6.4,2.6,5.6),rc,x,4.5,z);box(.7,1.8,.7,0x6d4c41,x+2,4.7,z-1);for(const[a,b,y0,h]of[[4.2,3.7,3.2,3.9],[2.5,2.2,3.9,4.8]])solids.push({x0:x-a,x1:x+a,z0:z-b,z1:z+b,y0,h})}
+/* detale areny: jeden scalony model, więc prawie bez kosztu */
+box(88,.02,5,0x5d5a57,0,.012,8);box(5,.02,88,0x5d5a57,-13,.014,0);for(let i=-42;i<=42;i+=4){box(1.8,.02,.16,0xe8e2d0,i,.03,8);box(.16,.02,1.8,0xe8e2d0,-13,.032,i)}
+for(const[x,z]of[[-13,-24],[-13,26],[20,8],[-32,8],[6,14]]){cyl(.7,.7,.04,0x3a3f44,x,.035,z);box(1,.02,.1,0x6b7278,x,.065,z);box(.1,.02,1,0x6b7278,x,.067,z)}
+for(let i=0;i<420;i++){const k=.06+R()*.16;box(k,k*.5,k,R()<.5?0x6f6357:0xa39682,R()*84-42,k*.2,R()*84-42).rotation.y=R()*3}
+for(let i=0;i<380;i++){const e=i%2?1:-1,t=R()*84-42,d=e*(40+R()*3);cyl(0,.09,.25+R()*.3,R()<.5?0x6f8f3f:0x8aa04a,i<190?d:t,.2,i<190?t:d)}
+for(let i=-40;i<=40;i+=8)for(const s of[-43.4,43.4]){box(.35,5,1.2,0x2f4350,s,2.5,i);box(1.2,5,.35,0x2f4350,i,2.5,s);box(.1,.3,.5,0xffd27a,s*.994,3.6,i);box(.5,.3,.1,0xffd27a,i,3.6,s*.994)}
+for(const[x,z]of[[-36,-18],[36,18],[-22,36],[22,-36],[-36,20],[36,-20]]){const f=z>0?-1:1,fz=z+3.75*f;
+for(const s of[-1,1]){box(.45,1.3,.1,0x2f6f5f,x+s*3.2,1.7,fz);box(.8,.22,.35,0x6b4a2f,x+s*2.3,1,fz);for(let i=-2;i<=2;i++)ball(.09,i%2?0xe0475b:0xffd23f,x+s*2.3+i*.14,1.18,fz)}
+box(.22,.3,.22,0xffd27a,x+1.55,2.5,fz);box(2.4,.08,1.1,0x8d8478,x,.05,z+4.2*f);box(8.2,.25,.55,0x8a8378,x,.12,z-3.6*f)}
+for(const[x,z]of[[0,30],[0,-30],[-30,0],[30,0]]){for(let i=-2;i<=2;i++)ball(.45,0xb9a476,x+i*.75,.25,z).scale.set(1,.55,.75);for(let i=-2;i<2;i++)ball(.45,0xa8946a,x+i*.75+.37,.65,z).scale.set(1,.55,.75);solids.push({x0:x-1.95,x1:x+1.95,z0:z-.4,z1:z+.4,h:.9})}
+for(const[x,z]of[[-16,30],[16,-30],[26,0],[-26,28]]){for(let i=0;i<3;i++)mesh(new T.TorusGeometry(.42,.18,6,12).rotateX(Math.PI/2),0x1c1e20,x,.18+i*.34,z);solids.push({x0:x-.6,x1:x+.6,z0:z-.6,z1:z+.6,h:1.05})}
+for(const x of[-43,43])for(const z of[-43,43]){cyl(.08,.08,4,0x222a30,x,7,z);box(1.6,.9,.06,x<0?0xb23b35:0x3566a8,x+(x<0?.8:-.8),8.5,z);
+for(const a of[-1,1])for(const b of[-1,1])box(.3,8,.3,0x6b4a2f,x*1.11+a*1.5,4,z*1.11+b*1.5);box(4,.3,4,0x8f5a28,x*1.11,8,z*1.11);mesh(new T.ConeGeometry(3.2,2,4).rotateY(Math.PI/4),0x8a2f3f,x*1.11,10.6,z*1.11)}
+for(let i=0;i<40;i++){const a=i/40*6.283,r=60+R()*14,x=Math.cos(a)*r,z=Math.sin(a)*r;cyl(.3,.5,5,0x5a3d2b,x,2.5,z);cyl(0,2.6,5,i%2?0x3f6b3a:0x56803f,x,7,z)}
 const arena=bake(scene,scene.children.filter(o=>o.isMesh&&o.material.isMeshLambertMaterial));arena.castShadow=arena.receiveShadow=true;
 /* cieniowanie przy ziemi wpisane w wierzchołki (bez kosztu w trakcie gry) */
 {const G=arena.geometry.attributes,p=G.position,n=G.normal,c=G.color;for(let i=0;i<p.count;i++){if(n.getY(i)>.9&&p.getY(i)<.1)continue;const k=.62+.38*Math.min(1,Math.max(0,p.getY(i))/2.2);c.setXYZ(i,c.getX(i)*k,c.getY(i)*k,c.getZ(i)*k)}}
@@ -120,6 +134,11 @@ const n0=solids.length;box(34,1,24,0x6f7680,0,-.5,0);
 for(const s of[-16,16])solid(s,0,1,4,23,0x2d3f52);for(const s of[-11,11])solid(0,s,33,4,1,0x2d3f52);
 solid(0,0,1.2,2.4,6,0xd98a1f);for(const x of[-7,7])for(const z of[-5,5])solid(x,z,2,1.2,2,0x8f5a28);
 for(const x of[-10.5,10.5])solid(x,0,1,2.3,3,x<0?0xa8463a:0x2f5f9f);for(const z of[-8,8])solid(0,z,4,1.2,1,0x56707d);
+for(let x=-14;x<=14;x+=2)box(.05,.02,22,0x59606a,x,.012,0);for(let z=-10;z<=10;z+=2)box(32,.02,.05,0x59606a,0,.014,z);
+box(.3,.02,22,0xe8e2d0,0,.02,0);for(const s of[-1,1]){const c=s<0?0xb23b35:0x3566a8;for(const z of[-3.5,0,3.5]){cyl(.9,.9,.04,c,13*s,.035,z);cyl(.6,.6,.05,0x6f7680,13*s,.04,z)}
+for(const z of[-7,0,7]){box(.08,2,1.6,c,15.45*s,2.4,z);box(.1,.3,.5,0xffd27a,15.4*s,3.6,z)}}
+for(let x=-12;x<=12;x+=6)for(const s of[-1,1]){box(.5,4,.3,0x223240,x,2,10.4*s);box(.7,.25,.15,0xffd27a,x+3,3.3,10.45*s);cyl(.12,.12,6,0x8a939b,x+3,2.6,10.3*s).rotation.z=Math.PI/2}
+for(let i=0;i<160;i++){const k=.05+R()*.1;box(k,k*.5,k,R()<.5?0x4c525a:0x99958c,R()*30-15,k*.2,R()*20-10)}
 const duelSolids=solids.splice(n0),duelMap=bake(scene,scene.children.filter(o=>o!==arena&&o.isMesh&&o.material.isMeshLambertMaterial));duelMap.material=arena.material;duelMap.castShadow=duelMap.receiveShadow=true;duelMap.visible=false;
 const blobG=new T.CircleGeometry(.55,12),blobM=new T.MeshBasicMaterial({color:0,transparent:true,opacity:.35,depthWrite:false});
 /* żołnierz */
