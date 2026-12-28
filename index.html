@@ -294,7 +294,7 @@ const ray=new T.Raycaster();
 function shoot(){shots++;am[w]--;cool=WP[w].cd;recoil=w===4?3:1;if(w===4)snd(130,.3,.3);else snd(220,.12,.15);const sp=aim?(w===3?0:.004):w===3?.06:w===4?.004:.018,d=V(0,0,-1).applyEuler(cam.rotation);d.x+=(R()-.5)*sp;d.y+=(R()-.5)*sp;d.z+=(R()-.5)*sp;d.normalize();
 const o=cam.position.clone();ray.set(o,d);ray.far=wallDist(o,d);const hit=ray.intersectObjects(bots.filter(b=>!b.dead).map(b=>b.g),true)[0];
 tracer(flash.getWorldPosition(V(0,0,0)),o.clone().addScaledVector(d,hit?hit.distance:ray.far),0xffe08a);
-if(!hit){hitBarrel(o.clone().addScaledVector(d,ray.far+.02),WP[w].dmg);return}let g=hit.object;while(g.parent!==scene)g=g.parent;const b=bots.find(b=>b.g===g),head=hit.object.userData.head;b.hp-=b.remote?(w===4?100:100/30):head?100:WP[w].dmg;b.see=9;
+if(!hit){hitBarrel(o.clone().addScaledVector(d,ray.far+.02),WP[w].dmg);return}let g=hit.object;while(g.parent!==scene)g=g.parent;const b=bots.find(b=>b.g===g),head=hit.object.userData.head;b.hp-=b.remote?(w===3||w===4?100:100/30):head?100:WP[w].dmg;b.see=9;
 $('hm').style.opacity=1;$('hm').style.color=b.hp<=0?'#ff5040':'#fff';snd(head?1400:800,.07,.1);if(b.hp<=0)kill(b,head)}
 function botStep(b,dt){if(b.remote)return;const g=b.g,D=DIF[dif],leg=g.parts.legs;
 g.parts.sh.visible=!b.dead;if(b.dead){b.dead+=dt;g.rotation.x=-Math.min(1.5,b.dead*b.dead*9);g.position.y=Math.min(.25,b.dead);if(b.dead>3)spawn(b);return}
