@@ -66,11 +66,11 @@ fetch('/api/info').then(r=>r.json()).then(i=>{online=i.persistent;['al','ar'].fo
 
 /* kody twórcy: lista kodów jest tylko na serwerze */
 css.textContent+='#codes input{width:min(320px,100%);padding:10px;box-sizing:border-box}';
-const kb=document.createElement('button');kb.className='alt';kb.textContent='Kody';$('openq').after(kb);
+const kodyBtn=document.createElement('button');kodyBtn.className='alt';kodyBtn.textContent='Kody';$('openq').after(kodyBtn);
 const cs=document.createElement('div');cs.className='scr';cs.id='codes';cs.hidden=true;
 cs.innerHTML='<p>Wpisz kod twórcy</p><p class="coins"></p><input id="ci" maxlength="30" autocomplete="off"><p id="cm"></p><button id="cok">Odbierz</button><button id="cb" class="alt">Wróć</button>';
 document.body.append(cs);
-kb.onclick=()=>{$('menu').hidden=true;cs.hidden=false;$('ci').value=$('cm').textContent='';coinUI()};
+kodyBtn.onclick=()=>{$('menu').hidden=true;cs.hidden=false;$('ci').value=$('cm').textContent='';coinUI()};
 $('cb').onclick=()=>{cs.hidden=true;$('menu').hidden=false};
 let busy=false;
 async function redeem(){
@@ -90,6 +90,42 @@ async function redeem(){
 }
 $('cok').onclick=redeem;$('ci').onkeydown=e=>{if(e.key==='Enter')redeem()};
 
+/* duels: kolejka i mecz */
+css.textContent+='#duels button{width:min(320px,100%)}';
+const db=document.createElement('button');db.className='alt';db.textContent='Duels';$('play').after(db);
+const ds=document.createElement('div');ds.className='scr';ds.id='duels';ds.hidden=true;
+ds.innerHTML='<p>Duels online. Wybierz tryb.</p><button data-n="1">1v1</button><button data-n="2">2v2</button><button data-n="3">3v3</button><p id="dm"></p><button id="dc" class="alt">Wróć</button>';
+document.body.append(ds);
+let match=null,score=[0,0],main=null,queued=false;
+const modes=ds.querySelectorAll('[data-n]');
+const searching=v=>{queued=v;modes.forEach(b=>b.disabled=v);$('dc').textContent=v?'Anuluj szukanie':'Wróć';if(!v)$('dm').textContent=''};
+db.onclick=()=>{$('menu').hidden=true;ds.hidden=false;searching(false)};
+modes.forEach(b=>b.onclick=()=>{if(!room||!room.connected()){$('dm').textContent='Brak połączenia z serwerem.';return}searching(true);$('dm').textContent='Szukam graczy…';netSend({queue:+b.dataset.n})});
+$('dc').onclick=()=>{if(queued){netSend({queue:0});searching(false)}else{ds.hidden=true;$('menu').hidden=false}};
+function startDuel(m){
+  searching(false);ds.hidden=true;start();match=m;score=[0,0];window.duelId=m.id;window.duelTeam=m.team;
+  mp=true;bots.forEach(b=>scene.remove(b.g));bots=[];
+  barrels.forEach(b=>{b.live=false;scene.remove(b.g);const i=solids.indexOf(b.s);if(i>=0)solids.splice(i,1)});
+  main=solids.splice(0,solids.length,...duelSolids);arena.visible=false;duelMap.visible=true;ren.shadowMap.needsUpdate=true;
+  mh={};kb={};mhw={};kf=null;$('feed').textContent='';deaths=deadT=sendT=0;killer=null;safe=2;place();
+  note('Mecz '+m.mode+'v'+m.mode+'! Kliknij, aby sterować myszą');
+}
+const basePlace=place;
+place=()=>{if(!window.duelId)return basePlace();const t=match.team;P.p.set(t?13:-13,0,(match.slot-1)*3.5);P.v.set(0,0,0);yaw=t?Math.PI/2:-Math.PI/2;pitch=0};
+const baseLeave=leaveMP;
+leaveMP=()=>{baseLeave();if(window.duelId){window.duelId=0;match=null;solids.splice(0,solids.length,...main);arena.visible=true;duelMap.visible=false;ren.shadowMap.needsUpdate=true}};
+const goHome=$('home').onclick;$('home').onclick=()=>{goHome();db.hidden=false};
+const baseMenu=menu;menu=(t,x,r)=>{baseMenu(t,x,r);db.hidden=r};
+function result(title,text){$('home').onclick();if(document.pointerLockElement)document.exitPointerLock();$('ttl').textContent=title;$('msg').textContent=text}
+window.onNet=m=>{
+  if(m.queue&&queued)$('dm').textContent='Szukam graczy: '+m.queue.have+' / '+m.queue.need;
+  if(m.match)startDuel(m.match);
+  if(m.score)score=m.score;
+  if(m.over&&match&&m.over.id===match.id){const t=match.team,won=m.over.winner===t;if(won){save.coins+=100;persist()}
+    result(won?'Wygrana!':'Porażka','Wynik '+m.over.score[t]+' : '+m.over.score[1-t]+(won?'. +100 coins.':'.'))}
+  if(m.lost){if(queued){searching(false);$('dm').textContent='Utracono połączenie.'}else if(match)result('Rozłączono','Utracono połączenie z serwerem.')}
+};
+
 /* nicki nad głowami */
 function tag(text){const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d');
   x.font='bold 36px sans-serif';x.textAlign='center';x.lineWidth=6;x.strokeText(text,128,44);x.fillStyle='#fff';x.fillText(text,128,44);
@@ -99,6 +135,7 @@ netStep=dt=>{base(dt);if(!mp)return;
   const list=room.peers();
   for(const b of bots){const p=list.find(p=>p.peer===b.peer),n=p&&p.presence.g&&p.presence.g.n;
     if(n&&b.name!==n){if(b.tag)b.g.remove(b.tag);b.name=n;b.tag=tag(n);b.g.add(b.tag)}}
+  if(match)$('sc').textContent='Duel '+match.mode+'v'+match.mode+': my '+score[match.team]+' : '+score[1-match.team]+' wróg (do '+match.goal+')';
   if(window.myNick)$('sc').textContent=window.myNick+' | '+$('sc').textContent;
 };
 })();

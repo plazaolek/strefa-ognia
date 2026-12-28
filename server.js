@@ -49,8 +49,9 @@ async function api(path,b){
 const shim=`<script>(()=>{let id=null,ws,others={},mine={};
 const auth=()=>{if(ws.readyState===1)ws.send(JSON.stringify({auth:window.authToken||null,nick:window.localNick||null}))};window.netAuth=auth;
 const connect=()=>{ws=new WebSocket(location.origin.replace(/^http/,'ws'));ws.onopen=auth;
-ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.id)id=m.id;else if(m.nick)window.myNick=m.nick;else if(m.g)others[m.p]=m.g;else delete others[m.p]};
-ws.onclose=()=>{id=null;others={};setTimeout(connect,2000)}};connect();
+ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.reset)others={};else if(m.queue||m.match||m.score||m.over){if(window.onNet)window.onNet(m)}else if(m.id)id=m.id;else if(m.nick)window.myNick=m.nick;else if(m.g)others[m.p]=m.g;else delete others[m.p]};
+ws.onclose=()=>{id=null;others={};if(window.onNet)window.onNet({lost:1});setTimeout(connect,2000)}};connect();
+window.netSend=o=>{if(ws.readyState===1)ws.send(JSON.stringify(o))};
 const room={connected:()=>!!id&&ws.readyState===1,
 peers:()=>id?[{peer:id,sameTab:true,kind:'viewer',presence:mine},...Object.entries(others).map(([peer,g])=>({peer,sameTab:false,kind:'viewer',presence:{g}}))]:[],
 presence:p=>{Object.assign(mine,p);if(room.connected())ws.send(JSON.stringify({g:mine.g}));return Promise.resolve()}};
@@ -73,17 +74,35 @@ const server=http.createServer((req,res)=>{
   send(res,200,'text/html',page);
 });
 
-/* ===== multiplayer ===== */
+/* ===== multiplayer: arena (pokój 0) i pojedynki ===== */
 const wss=new WebSocketServer({server,maxPayload:4096});
-const state=new Map();
-const all=msg=>{const s=JSON.stringify(msg);for(const c of wss.clients)if(c.readyState===1&&c.id!==msg.p)c.send(s)};
+const state=new Map(),queues={1:[],2:[],3:[]},matches=new Map();let lastMatch=0;
+const tell=(c,o)=>{if(c.readyState===1)c.send(JSON.stringify(o))};
+const all=(msg,room)=>{for(const c of wss.clients)if(c.room===room&&c.id!==msg.p)tell(c,msg)};
 function guestNick(){const used=new Set([...wss.clients].map(c=>c.guest));let n=1;while(used.has(n))n++;return n}
+function clear(ws){if(state.delete(ws.id))all({p:ws.id,g:null},ws.room)}
+function queueInfo(n){for(const c of queues[n])tell(c,{queue:{n,have:queues[n].length,need:n*2}})}
+function dequeue(ws){for(const n of[1,2,3]){const i=queues[n].indexOf(ws);if(i>=0){queues[n].splice(i,1);queueInfo(n)}}}
+function startMatch(n){
+  const players=queues[n].splice(0,n*2),m={id:++lastMatch,goal:n*5,score:[0,0],players:new Set(players)};matches.set(m.id,m);
+  players.forEach((c,i)=>{clear(c);c.room=m.id;c.team=i%2;c.d=0;tell(c,{reset:1});tell(c,{match:{id:m.id,mode:n,team:c.team,slot:i>>1,goal:m.goal}})});
+}
+function finish(m,winner){
+  matches.delete(m.id);
+  for(const c of m.players){tell(c,{over:{id:m.id,winner,score:m.score}});state.delete(c.id);c.room=0;c.team=undefined}
+}
+function leaveMatch(ws){
+  const m=matches.get(ws.room),team=ws.team;clear(ws);ws.room=0;ws.team=undefined;tell(ws,{reset:1});
+  for(const[p,v]of state)if(v.room===0&&p!==ws.id)tell(ws,{p,g:v.g});
+  if(!m)return;m.players.delete(ws);
+  if(![...m.players].some(c=>c.team===team))finish(m,1-team);
+}
 
 wss.on('connection',ws=>{
-  if(wss.clients.size>16)return ws.close();
-  ws.id='p'+crypto.randomBytes(8).toString('hex');
-  ws.send(JSON.stringify({id:ws.id}));
-  for(const[p,g]of state)ws.send(JSON.stringify({p,g}));
+  if(wss.clients.size>32)return ws.close();
+  ws.id='p'+crypto.randomBytes(8).toString('hex');ws.room=0;
+  tell(ws,{id:ws.id});
+  for(const[p,v]of state)if(v.room===0)tell(ws,{p,g:v.g});
   ws.on('message',data=>{
     let m;try{m=JSON.parse(data)}catch(e){return}
     if(!m)return;
@@ -91,17 +110,23 @@ wss.on('connection',ws=>{
       const n=String(m.nick||'');
       if(!persistent&&!s&&/^[a-z0-9_ąćęłńóśźż]{3,16}$/i.test(n)&&!/^player\d*$/i.test(n)&&![...wss.clients].some(c=>c!==ws&&c.nick&&c.nick.toLowerCase()===n.toLowerCase()))ws.nick=n;
       return}
-    let g=m.g;
+    if('queue' in m){dequeue(ws);const n=m.queue;if(!ws.room&&[1,2,3].includes(n)){queues[n].push(ws);queueInfo(n);if(queues[n].length>=n*2)startMatch(n)}return}
+    const g=m.g;
     if(g&&typeof g==='object'){
+      if((g.m||0)!==ws.room)return;
       if(!ws.nick&&!ws.guest)ws.guest=guestNick();
-      g.n=ws.nick||'Player'+ws.guest;
-      if(ws.sent!==g.n){ws.sent=g.n;ws.send(JSON.stringify({nick:g.n}))}
-      state.set(ws.id,g);
-    }else{g=null;ws.guest=0;ws.sent=null;state.delete(ws.id)}
-    all({p:ws.id,g});
+      g.n=ws.nick||'Player'+ws.guest;g.t=ws.team;
+      if(ws.sent!==g.n){ws.sent=g.n;tell(ws,{nick:g.n})}
+      state.set(ws.id,{g,room:ws.room});all({p:ws.id,g},ws.room);
+      const mt=matches.get(ws.room),d=Number(g.d)||0;
+      if(mt&&d>ws.d){ws.d=d;mt.score[1-ws.team]++;for(const c of mt.players)tell(c,{score:mt.score});if(mt.score[1-ws.team]>=mt.goal)finish(mt,1-ws.team)}
+    }else{
+      if(ws.room)leaveMatch(ws);else clear(ws);
+      ws.guest=0;ws.sent=null;
+    }
   });
   ws.on('error',()=>{});
-  ws.on('close',()=>{state.delete(ws.id);all({p:ws.id,g:null})});
+  ws.on('close',()=>{dequeue(ws);if(ws.room)leaveMatch(ws);else clear(ws)});
 });
 
 const port=process.env.PORT||3000;
