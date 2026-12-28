@@ -63,12 +63,12 @@ button.alt{background:#2b4757;color:var(--ink);font-size:20px}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const $=id=>document.getElementById(id),T=THREE,R=Math.random;
-const ren=new T.WebGLRenderer({antialias:false,powerPreference:'high-performance'});ren.setPixelRatio(.75);ren.shadowMap.enabled=true;ren.shadowMap.autoUpdate=false;ren.shadowMap.needsUpdate=true;ren.outputEncoding=T.sRGBEncoding;document.body.prepend(ren.domElement);
+const ren=new T.WebGLRenderer({antialias:false,powerPreference:'high-performance'});ren.setPixelRatio(.75);ren.shadowMap.enabled=true;ren.shadowMap.autoUpdate=false;ren.shadowMap.needsUpdate=true;ren.outputEncoding=T.sRGBEncoding;ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=1.2;document.body.prepend(ren.domElement);
 const scene=new T.Scene();scene.background=new T.Color(0xe8a27a);scene.fog=new T.Fog(0xe8a27a,50,160);
 const cam=new T.PerspectiveCamera(78,1,.05,200);cam.rotation.order='YXZ';scene.add(cam);
 function size(){ren.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}addEventListener('resize',size);size();
 scene.add(new T.HemisphereLight(0xbfd8ff,0x5a4636,.75));
-const sun=new T.DirectionalLight(0xffdcae,1.1);sun.position.set(25,35,12);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-62,right:62,top:62,bottom:-62});sun.shadow.bias=-.0005;scene.add(sun);
+const sun=new T.DirectionalLight(0xffdcae,1.1);sun.position.set(25,35,12);sun.castShadow=true;sun.shadow.mapSize.setScalar(Math.min(4096,ren.capabilities.maxTextureSize));Object.assign(sun.shadow.camera,{left:-62,right:62,top:62,bottom:-62});sun.shadow.bias=-.0005;scene.add(sun);
 const mats={},mat=c=>mats[c]||(mats[c]=new T.MeshLambertMaterial({color:c}));
 function mesh(g,c,x,y,z,p){const m=new T.Mesh(g,mat(c));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;(p||scene).add(m);return m}
 const box=(w,h,d,c,x,y,z,p)=>mesh(new T.BoxGeometry(w,h,d),c,x,y,z,p);
@@ -96,7 +96,7 @@ for(const[x,z]of[[-20,-30],[20,30],[-40,14],[40,-14],[14,-40],[-14,40],[40,40],[
 for(const[x,z]of[[-12,22],[12,-22],[-26,-22],[26,22],[0,12],[0,-12]]){cyl(.1,.14,4.5,0x222a30,x,2.25,z);box(.7,.25,.7,0xffd27a,x,4.55,z);solids.push({x0:x-.15,x1:x+.15,z0:z-.15,z1:z+.15,h:4.5})}
 for(const s of[-22,22]){box(.3,.03,60,0xe0c070,s,.02,0);box(60,.03,.3,0xe0c070,0,.02,s)}
 for(let i=0;i<22;i++){const a=i/22*6.283,h=14+R()*22,r=85+R()*20;cyl(0,h*.9,h,i%2?0x7a5a66:0x5f4a5e,Math.cos(a)*r,h/2-2,Math.sin(a)*r)}
-scene.add(new T.Mesh(new T.SphereGeometry(150,24,16),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,vertexShader:'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 d;void main(){vec3 c=mix(vec3(.91,.635,.48),vec3(.24,.36,.6),smoothstep(0.,.5,d.y));float s=max(dot(d,normalize(vec3(25.,20.,12.))),0.);c+=vec3(1.,.85,.55)*(smoothstep(.998,.999,s)+pow(s,60.)*.4);gl_FragColor=vec4(c,1.);}'})));
+scene.add(new T.Mesh(new T.SphereGeometry(150,24,16),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,vertexShader:'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 d;void main(){vec3 c=mix(vec3(.91,.635,.48),vec3(.24,.36,.6),smoothstep(0.,.5,d.y));float s=max(dot(d,normalize(vec3(25.,20.,12.))),0.);float n=sin(d.x*9.+sin(d.z*7.)*2.)*sin(d.z*11.+sin(d.x*5.)*2.)+.5*sin(d.x*23.+d.z*19.);c=mix(c,vec3(1.,.82,.72),smoothstep(.35,1.3,n)*smoothstep(.04,.2,d.y)*.55);c+=vec3(1.,.85,.55)*(smoothstep(.998,.999,s)+pow(s,60.)*.4);gl_FragColor=vec4(c,1.);}'})));
 /* domy: drzwi od strony środka mapy, okna z pozostałych stron */
 for(const[x,z,wc,rc]of[[-36,-18,0xd8c3a0,0x9c3b2e],[36,18,0xc9d3d6,0x3d5a80],[-22,36,0xe0b07a,0x5a3d2b],[22,-36,0xbfcf9e,0x8a2f3f],[-36,20,0xc9d3d6,0x5a3d2b],[36,-20,0xd8c3a0,0x3d5a80]]){
 const f=z>0?-1:1,top=(w,d,px,pz)=>{box(w,.8,d,wc,px,2.8,pz);solids.push({x0:px-w/2,x1:px+w/2,z0:pz-d/2,z1:pz+d/2,y0:2.4,h:3.2})};
@@ -107,6 +107,15 @@ for(const s of[-1.18,1.18])box(.16,2.4,.5,0x55361c,x+s,1.2,z+3.5*f);box(2.5,.16,
 box(7.6,.05,6.6,0x8a6a48,x,.03,z);solid(x+2.6,z-2.4*f,1.4,.9,1,0x6b4a2f);
 mesh(new T.ConeGeometry(1,1,4).rotateY(Math.PI/4).scale(6.4,2.6,5.6),rc,x,4.5,z);box(.7,1.8,.7,0x6d4c41,x+2,4.7,z-1);for(const[a,b,y0,h]of[[4.2,3.7,3.2,3.9],[2.5,2.2,3.9,4.8]])solids.push({x0:x-a,x1:x+a,z0:z-b,z1:z+b,y0,h})}
 const arena=bake(scene,scene.children.filter(o=>o.isMesh&&o.material.isMeshLambertMaterial));arena.castShadow=arena.receiveShadow=true;
+/* cieniowanie przy ziemi wpisane w wierzchołki (bez kosztu w trakcie gry) */
+{const G=arena.geometry.attributes,p=G.position,n=G.normal,c=G.color;for(let i=0;i<p.count;i++){if(n.getY(i)>.9&&p.getY(i)<.1)continue;const k=.62+.38*Math.min(1,Math.max(0,p.getY(i))/2.2);c.setXYZ(i,c.getX(i)*k,c.getY(i)*k,c.getZ(i)*k)}}
+/* faktura betonu i tynku: jedna mała tekstura szumu */
+{const cv=document.createElement('canvas');cv.width=cv.height=256;const x=cv.getContext('2d');x.fillStyle='#808080';x.fillRect(0,0,256,256);
+for(const[num,sz,al]of[[90,40,.08],[900,8,.12],[5000,2,.22]])for(let i=0;i<num;i++){x.fillStyle=R()<.5?'rgba(0,0,0,'+al+')':'rgba(255,255,255,'+al+')';x.fillRect(R()*256,R()*256,sz,sz)}
+const tex=new T.CanvasTexture(cv);tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.anisotropy=4;
+const am2=vmat.clone();am2.onBeforeCompile=sh=>{sh.uniforms.nz={value:tex};
+sh.vertexShader='varying vec3 wp;\n'+sh.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nwp=(modelMatrix*vec4(transformed,1.)).xyz;');
+sh.fragmentShader='varying vec3 wp;uniform sampler2D nz;\n'+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb*=.35+1.3*texture2D(nz,(wp.xz+wp.y*vec2(.8,.6))*.14).r;')};arena.material=am2}
 const blobG=new T.CircleGeometry(.55,12),blobM=new T.MeshBasicMaterial({color:0,transparent:true,opacity:.35,depthWrite:false});
 /* żołnierz */
 function soldier(col){
@@ -182,7 +191,7 @@ for(let i=0;i<3;i++){const m=new T.Mesh(nadeG,new T.MeshBasicMaterial({color:[0x
 const v=f.clone();v.x+=(R()-.5)*.25;v.y+=(R()-.5)*.2;v.z+=(R()-.5)*.25;scene.add(m);nl.push({m,v:v.multiplyScalar(3.5+R()*1.5),fire:0})}
 const wd=wallDist(cam.position,f);if(wd<1.6)hitBarrel(cam.position.clone().addScaledVector(f,wd+.02),WP[6].dmg);
 for(const b of bots){if(b.dead)continue;const d=b.g.position.clone();d.y+=1.2;d.sub(cam.position);const flat=Math.hypot(d.x,d.z),l=d.length();d.normalize();if(flat>1.6||l>2.2||d.dot(f)<.65||wallDist(cam.position,d)<l)continue;
-b.hp-=b.remote?100/30:WP[6].dmg;b.see=9;$('hm').style.opacity=1;if(b.hp<=0)kill(b,false)}}
+if(b.burn>0)continue;b.burn=3;b.hp-=60;b.see=9;$('hm').style.opacity=1;if(b.hp<=0)kill(b,false)}}
 function placeMine(){if(!am[5])return;am[5]--;cool=WP[5].cd;const m=new T.Mesh(new T.CylinderGeometry(.32,.38,.12,12),mat(0x394a2c));m.position.set(P.p.x,P.p.y+.06,P.p.z);const l=new T.Mesh(nadeG,new T.MeshBasicMaterial({color:0xff2020}));l.scale.setScalar(.5);l.position.y=.09;m.add(l);scene.add(m);nl.push({m,mine:0});snd(600,.1,.1)}
 let tab='shop';
 function armory(){$('atitle').textContent=tab==='shop'?'Sklep z bronią':'Ekwipunek (w bitwie maks. 3): '+save.load.length+' / 3';const L=$('alist');L.innerHTML='';
@@ -225,7 +234,10 @@ for(const b of bots){if(b.dead||state!=='play')continue;const q=b.g.position.clo
 for(const b of barrels){const l=Math.hypot(b.x-p.x,b.z-p.z);if(b.live&&!b.fuse&&l<5){b.hp-=160*(1-l/7);if(b.hp<=0)b.fuse=.2}}
 boom=[(boom?boom[0]:0)+1,p.x,p.y,p.z];const me=reach(cam.position.clone(),80);if(me){hp-=me;killer=null;kWep=hitKind??7;hurt=4;$('dmg').style.opacity=1}
 const m=new T.Mesh(boomG,new T.MeshBasicMaterial({color:0xffa030,transparent:true}));m.position.copy(p);scene.add(m);nl.push({m,boom:0});snd(110,.7,.35)}
-function nadeStep(dt){$('bh').style.opacity=Math.max(0,$('bh').style.opacity-dt*1.2);
+function nadeStep(dt){
+for(const b of bots){if(!(b.burn>0))continue;b.burn-=dt;if(b.dead||R()>dt*28)continue;
+const m=new T.Mesh(nadeG,new T.MeshBasicMaterial({color:R()<.5?0xffb02e:0xff4a12,transparent:true,depthWrite:false}));m.position.copy(b.g.position);m.position.x+=(R()-.5)*.7;m.position.y+=.3+R()*1.4;m.position.z+=(R()-.5)*.7;scene.add(m);nl.push({m,v:V(0,1.2,0),fire:0})}
+$('bh').style.opacity=Math.max(0,$('bh').style.opacity-dt*1.2);
 for(const b of barrels)if(b.live&&b.fuse&&(b.fuse-=dt)<=0){b.live=false;scene.remove(b.g);solids.splice(solids.indexOf(b.s),1);ren.shadowMap.needsUpdate=true;blast(V(b.x,.8,b.z))}
 for(const n of nl.slice()){const m=n.m,p=m.position;if(n.fire!==undefined){n.fire+=dt;p.addScaledVector(n.v,dt);m.scale.setScalar(.25+n.fire*5);m.material.opacity=Math.max(0,1-n.fire/.25);if(n.fire>.25){scene.remove(m);m.material.dispose();nl.splice(nl.indexOf(n),1)}continue}
 if(n.mine!==undefined){n.mine+=dt;if(n.mine>1&&bots.some(b=>!b.dead&&Math.hypot(b.g.position.x-p.x,b.g.position.z-p.z)<1.8)){scene.remove(m);nl.splice(nl.indexOf(n),1);const q=p.clone();q.y+=.3;hitKind=5;blast(q);hitKind=null}continue}
@@ -236,7 +248,7 @@ skin();coinUI();
 let bots=[],state='menu',am=[30,17],w=0,nades=3,earned=0,nl=[],yaw=0,pitch=0,hp,ammo,kills,reload,cool,slide,slideCd,hurt,fire,aim,bob=0,recoil=0,eye=1.65,locked=false,dif=1;
 const DIF=[{acc:.22,react:.9,dmg:7,gap:.75},{acc:.36,react:.6,dmg:9,gap:.55},{acc:.52,react:.38,dmg:11,gap:.42}];
 function spot(){let x,z;do{x=R()*80-40;z=R()*80-40}while(blocked(x,z,0,1)||Math.hypot(x-P.p.x,z-P.p.z)<18);return[x,z]}
-function spawn(b){const[x,z]=spot();b.g.position.set(x,0,z);b.g.rotation.set(0,0,0);b.g.rotation.order='YXZ';Object.assign(b,{spr:false,sprT:1+R()*3,hp:100,dead:0,see:0,cd:0,side:R()<.5?1:-1,turn:1,walk:R()*6})}
+function spawn(b){const[x,z]=spot();b.g.position.set(x,0,z);b.g.rotation.set(0,0,0);b.g.rotation.order='YXZ';Object.assign(b,{spr:false,burn:0,sprT:1+R()*3,hp:100,dead:0,see:0,cd:0,side:R()<.5?1:-1,turn:1,walk:R()*6})}
 function start(){leaveMP();$('play').hidden=false;bots.forEach(b=>scene.remove(b.g));dif=+$('dif').value;P.p.set(0,0,26);P.v.set(0,0,0);yaw=pitch=0;hp=100;am=fullAmmo();burst=false;w=save.load[0];nades=3;earned=0;nl.forEach(n=>scene.remove(n.m));nl=[];equipW();barrels.forEach(b=>{if(!b.live){scene.add(b.g);solids.push(b.s);b.live=true}b.hp=80;b.fuse=0});ren.shadowMap.needsUpdate=true;kills=0;reload=cool=slide=slideCd=hurt=0;
 bots=Array.from({length:+$('num').value},(_,i)=>{const b={g:soldier([0xb23b35,0x3566a8,0x6b7f35][i%3])};scene.add(b.g);spawn(b);return b});resume()}
 function lock(){try{const p=ren.domElement.requestPointerLock();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
