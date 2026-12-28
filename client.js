@@ -115,8 +115,8 @@ place=()=>{if(!window.duelId)return basePlace();const t=match.team;P.p.set(t?13:
 const baseLeave=leaveMP;
 leaveMP=()=>{baseLeave();if(window.duelId){window.duelId=0;match=null;solids.splice(0,solids.length,...main);arena.visible=true;duelMap.visible=false;ren.shadowMap.needsUpdate=true}};
 const goHome=$('home').onclick;$('home').onclick=()=>{goHome();db.hidden=false};
-const baseMenu=menu;menu=(t,x,r)=>{baseMenu(t,x,r);db.hidden=r};
-function result(title,text){$('home').onclick();if(document.pointerLockElement)document.exitPointerLock();$('ttl').textContent=title;$('msg').textContent=text}
+const baseMenu=menu;menu=(t,x,r)=>{baseMenu(t,x,r);db.hidden=r;if(t==='Wygrana'){$('home').onclick();$('msg').textContent='Wygrana! '+x}};
+function result(title,text){$('home').onclick();if(document.pointerLockElement)document.exitPointerLock();$('msg').textContent=title+' '+text}
 window.onNet=m=>{
   if(m.queue&&queued)$('dm').textContent='Szukam graczy: '+m.queue.have+' / '+m.queue.need;
   if(m.match)startDuel(m.match);
