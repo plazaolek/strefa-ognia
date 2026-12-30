@@ -167,9 +167,13 @@ const joy=pad.children[0],knob=pad.children[1];
 const key=(code,down)=>dispatchEvent(new KeyboardEvent(down?'keydown':'keyup',{code}));
 const mouse=(button,down)=>(down?ren.domElement:window).dispatchEvent(new MouseEvent(down?'mousedown':'mouseup',{button,bubbles:true}));
 let holdFire=false,aiming=false,crouched=false,jid=null,jx=0,jy=0;const look=new Map();
-function btn(label,pos,down,up){const b=document.createElement('button');b.textContent=label;b.style.cssText=pos;pad.append(b);
-  b.onpointerdown=e=>{e.preventDefault();e.stopPropagation();b.setPointerCapture(e.pointerId);look.set(e.pointerId,[e.clientX,e.clientY]);down(b)};
-  b.onpointerup=b.onpointercancel=e=>{e.stopPropagation();look.delete(e.pointerId);if(up)up(b)};return b}
+let editing=false,layout={};try{layout=JSON.parse(localStorage.getItem('so_layout'))||{}}catch(e){}
+const all=[],clamp=v=>Math.max(.04,Math.min(.96,v));
+function place_(b){b.style.cssText=b.dflt;const p=layout[b.lid];if(p)Object.assign(b.style,{left:p[0]*100+'%',top:p[1]*100+'%',right:'auto',bottom:'auto',transform:'translate(-50%,-50%)'})}
+function btn(label,pos,down,up){const b=document.createElement('button');b.textContent=label;b.lid=String(label);b.dflt=pos;all.push(b);place_(b);pad.append(b);
+  b.onpointermove=e=>{if(!editing||!b.hasPointerCapture(e.pointerId))return;layout[b.lid]=[clamp(e.clientX/innerWidth),clamp(e.clientY/innerHeight)];place_(b)};
+  b.onpointerdown=e=>{e.preventDefault();e.stopPropagation();if(editing){b.setPointerCapture(e.pointerId);return}b.setPointerCapture(e.pointerId);look.set(e.pointerId,[e.clientX,e.clientY]);down(b)};
+  b.onpointerup=b.onpointercancel=e=>{e.stopPropagation();if(editing)return;look.delete(e.pointerId);if(up)up(b)};return b}
 const R_='right:calc(env(safe-area-inset-right,0px) + ',B_='bottom:calc(env(safe-area-inset-bottom,0px) + ';
 btn('ATAK',R_+'24px);'+B_+'80px);width:84px;height:84px',()=>{if(w===7)mouse(0,true);else holdFire=true},()=>{holdFire=false;mouse(0,false)});
 btn('SKOK',R_+'122px);'+B_+'54px)',()=>key('Space',true),()=>key('Space',false));
@@ -183,9 +187,9 @@ const slots=[0,1,2].map(i=>btn(i+1,'left:calc(50% + '+(i*66-96)+'px);'+B_+'8px);
 btn('❚❚','left:calc(env(safe-area-inset-left,0px) + 12px);top:44px;width:48px;height:48px',()=>key('KeyP',true));
 
 const stick=(x,y)=>{knob.style.left=x+'px';knob.style.top=y+'px'};
-function rest(){jid=null;jx=110;jy=innerHeight-110;joy.style.left=jx+'px';joy.style.top=jy+'px';stick(jx,jy);keys.KeyW=keys.KeyS=keys.KeyA=keys.KeyD=keys.ShiftLeft=false}
-pad.onpointerdown=e=>{e.preventDefault();pad.setPointerCapture(e.pointerId);
-  if(jid===null&&e.clientX<innerWidth*.42&&e.clientY>innerHeight*.3){jid=e.pointerId;jx=e.clientX;jy=e.clientY;joy.style.left=jx+'px';joy.style.top=jy+'px';stick(jx,jy)}
+function rest(){jid=null;const p=layout.joy;jx=p?p[0]*innerWidth:110;jy=p?p[1]*innerHeight:innerHeight-110;joy.style.left=jx+'px';joy.style.top=jy+'px';stick(jx,jy);keys.KeyW=keys.KeyS=keys.KeyA=keys.KeyD=keys.ShiftLeft=false}
+pad.onpointerdown=e=>{e.preventDefault();if(editing)return;pad.setPointerCapture(e.pointerId);
+  const fixed=layout.joy;if(jid===null&&(fixed?Math.hypot(e.clientX-jx,e.clientY-jy)<110:e.clientX<innerWidth*.42&&e.clientY>innerHeight*.3)){jid=e.pointerId;if(!fixed){jx=e.clientX;jy=e.clientY}joy.style.left=jx+'px';joy.style.top=jy+'px';stick(jx,jy)}
   else look.set(e.pointerId,[e.clientX,e.clientY])};
 addEventListener('pointermove',e=>{if(state!=='play')return;
   if(e.pointerId===jid){let dx=e.clientX-jx,dy=e.clientY-jy;const l=Math.hypot(dx,dy),m=Math.min(1,l/60);if(l){dx/=l;dy/=l}stick(jx+dx*m*60,jy+dy*m*60);
@@ -194,6 +198,21 @@ addEventListener('pointermove',e=>{if(state!=='play')return;
   yaw-=(e.clientX-p[0])*s;pitch=Math.max(-1.5,Math.min(1.5,pitch-(e.clientY-p[1])*s));p[0]=e.clientX;p[1]=e.clientY},true);
 const end=e=>{if(e.pointerId===jid)rest();look.delete(e.pointerId)};
 addEventListener('pointerup',end);addEventListener('pointercancel',end);
+
+/* ekran "Ustawienia ekranu" */
+const openBtn=document.createElement('button');openBtn.className='alt';openBtn.textContent='Ustawienia ekranu';$('openx').after(openBtn);
+const bar=document.createElement('div');bar.hidden=true;bar.style.cssText='position:fixed;z-index:6;left:50%;top:12%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;width:min(300px,80vw);text-align:center';
+bar.innerHTML='<p>Przeciągnij przyciski i joystick</p><button>Zapisz</button><button class="alt">Domyślne</button>';document.body.append(bar);
+const drag=document.createElement('div');drag.style.cssText='position:absolute;width:130px;height:130px;border-radius:50%;transform:translate(-50%,-50%);touch-action:none';drag.hidden=true;pad.append(drag);
+const showJoy=()=>{rest();drag.style.left=jx+'px';drag.style.top=jy+'px'};
+drag.onpointerdown=e=>{e.preventDefault();e.stopPropagation();drag.setPointerCapture(e.pointerId)};
+drag.onpointermove=e=>{if(!drag.hasPointerCapture(e.pointerId))return;layout.joy=[clamp(e.clientX/innerWidth),clamp(e.clientY/innerHeight)];showJoy()};
+function edit(v){editing=v;bar.hidden=drag.hidden=!v;pad.hidden=!v;$('menu').hidden=v;pad.style.background=v?'#0d1a23ee':'';
+  if(v){slots.forEach((b,i)=>{b.hidden=false;b.textContent='Broń '+(i+1)});showJoy()}}
+openBtn.onclick=()=>edit(true);
+bar.children[1].onclick=()=>{try{localStorage.setItem('so_layout',JSON.stringify(layout))}catch(e){}edit(false)};
+bar.children[2].onclick=()=>{layout={};all.forEach(place_);showJoy()};
+addEventListener('resize',()=>{if(editing)showJoy()});
 
 /* autoshoot: strzela, gdy celownik jest na przeciwniku */
 function enemyInSight(){if(w===5||w===7)return false;const d=V(0,0,-1).applyEuler(cam.rotation),o=cam.position.clone();
