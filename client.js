@@ -228,3 +228,15 @@ let auto=false,shownPad=false,tick=0;
   if(!(tick++%15))slots.forEach((b,i)=>{const id=save.load[i];b.hidden=id===undefined;if(id!==undefined){b.textContent=WP[id].n.split(' ')[0];b.classList.toggle('on',id===w)}});
 })();
 })();
+
+/* ===== BEZ ZOOMU po podwójnym dotknięciu i rozsuwaniu palców ===== */
+(()=>{
+const m=document.querySelector('meta[name=viewport]');
+if(m)m.content='width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover';
+const st=document.createElement('style');st.textContent='*{touch-action:manipulation}';document.head.append(st);
+const stop=e=>e.preventDefault(),opt={passive:false};
+for(const t of['dblclick','gesturestart','gesturechange'])document.addEventListener(t,stop,opt);
+/* na ekranie sterowania w grze przeglądarka nie obsługuje dotyku sama */
+const pad=document.getElementById('touch');
+if(pad)for(const t of['touchstart','touchmove','touchend'])pad.addEventListener(t,stop,opt);
+})();
