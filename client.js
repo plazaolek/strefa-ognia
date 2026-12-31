@@ -240,3 +240,16 @@ for(const t of['dblclick','gesturestart','gesturechange'])document.addEventListe
 const pad=document.getElementById('touch');
 if(pad)for(const t of['touchstart','touchmove','touchend'])pad.addEventListener(t,stop,opt);
 })();
+
+/* ===== CELOWNIK = ŚRODEK OBRAZU (paski przeglądarki, obrót telefonu, klawiatura) ===== */
+(()=>{
+const c=ren.domElement,h=document.getElementById('hud');
+c.style.position='fixed';c.style.left=c.style.top='0';
+let W=0,H=0;
+(function fit(){requestAnimationFrame(fit);
+  if(h.hidden)return;
+  if(scrollX||scrollY)scrollTo(0,0);
+  const r=h.getBoundingClientRect(),nw=Math.round(r.width),nh=Math.round(r.height);
+  if(nw&&nh&&(nw!==W||nh!==H||c.clientWidth!==nw||c.clientHeight!==nh)){W=nw;H=nh;ren.setSize(W,H);cam.aspect=W/H;cam.updateProjectionMatrix()}
+})();
+})();
