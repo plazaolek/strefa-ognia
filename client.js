@@ -32,7 +32,8 @@ $('menu').prepend(who);$('menu').append(out);
 const post=(url,body,extra)=>fetch(url,{method:'POST',body:JSON.stringify(body),...extra}).then(async r=>{const j=await r.json();if(!r.ok)throw new Error(j.error);return j});
 function upload(){if(!nick||!timer)return;
   if(!online){clearTimeout(timer);timer=null;try{const old=load()[acc],o=(old.data&&old.data.save)||{};
-    for(const k of['w','own','used'])save[k]=[...new Set([...(o[k]||[]),...(save[k]||[])])];store(acc,{...old,data:{save,x:C}})}catch(e){who.textContent='Nie udało się zapisać postępu.'}return}
+    for(const k of['w','own','used'])save[k]=[...new Set([...(o[k]||[]),...(save[k]||[])])];
+    for(const k of['xp','bp'])save[k]=Math.max(o[k]||0,save[k]||0);store(acc,{...old,data:{save,x:C}})}catch(e){who.textContent='Nie udało się zapisać postępu.'}return}
   clearTimeout(timer);timer=null;
   post('/api/save',{token,data:{save,x:C}},{keepalive:true}).catch(e=>{who.textContent='Nie zapisano: '+e.message})}
 function later(){if(!nick)return;clearTimeout(timer);timer=setTimeout(upload,800);if(!online)upload()}
@@ -43,7 +44,7 @@ persist=()=>{coinUI();later()};
 xChange=()=>{xs=-1;xh(0);paint('pv',0);later()};
 
 function enter(data){
-  Object.assign(save,{coins:100,own:[0],eq:0,w:[0,1,2],load:[0,1,2],used:[]},data&&data.save);
+  Object.assign(save,{coins:100,own:[0],eq:0,w:[0,1,2],load:[0,1,2],used:[],xp:0,bp:0},data&&data.save);
   Object.assign(C,DEF,data&&data.x);
   skin();coinUI();xs=-1;xh(0);
   who.textContent=nick?'Zalogowano jako '+nick:'Grasz jako gość (postęp się nie zapisuje)';
@@ -364,7 +365,13 @@ GRAN|NADE|GRAN
 Przeciągnij przyciski i joystick|Drag the buttons and joystick|Knöpfe und Joystick ziehen
 Zapisz|Save|Speichern
 Domyślne|Default|Standard
-Język|Language|Sprache`.split('\n').map(l=>l.split('|')).sort((a,b)=>b[0].length-a[0].length);
+Język|Language|Sprache
+Nagroda|Reward|Belohnung
+odebrana|claimed|erhalten
+Brakuje|Missing|Es fehlen
+losowy skin|random skin|Zufalls-Skin
+monet|coins|Münzen
+Nagrody trafiają na konto same.|Rewards are added automatically.|Belohnungen kommen automatisch.`.split('\n').map(l=>l.split('|')).sort((a,b)=>b[0].length-a[0].length);
 const R=D.map(d=>[new RegExp('(?<![\\p{L}])'+d[0].replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+(/\p{L}$/u.test(d[0])?'(?![\\p{L}])':''),'gu'),d]);
 let lang='pl';try{lang=localStorage.getItem('so_lang')||'pl'}catch(e){}
 const col={en:1,de:2},tr=t=>{const i=col[lang];if(!i)return t;const hit=[];let o=t;R.forEach(([r,d],n)=>{o=o.replace(r,()=>{hit.push(d[i]);return '\u0001'+(hit.length-1)+'\u0002'})});return o.replace(/\u0001(\d+)\u0002/g,(m,n)=>hit[n])};
@@ -381,4 +388,29 @@ const mark=()=>box.querySelectorAll('[data-l]').forEach(b=>b.className=b.dataset
 box.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.dataset.l){lang=b.dataset.l;try{localStorage.setItem('so_lang',lang)}catch(e){}mark();walk(document.body)}else box.hidden=true});
 for(const id of['menu','auth']){const b=document.createElement('button');b.className='alt';b.textContent='🌐 Język';b.onclick=()=>{mark();box.hidden=false};document.getElementById(id).append(b)}
 walk(document.body);
+})();
+
+/* ===== BATTLE PASS ===== */
+(()=>{
+/* 200 XP na pierwszą nagrodę, na każdą następną 2x więcej */
+const REW=[200,300,'skin',600,'skin',1500,'skin',5000],need=i=>200*2**i,total=i=>200*(2**(i+1)-1);
+const name=r=>r==='skin'?'losowy skin':r+' monet';
+const btn=document.createElement('button');btn.className='alt';btn.textContent='Battle Pass';$('openq').after(btn);
+const scr=document.createElement('div');scr.className='scr';scr.hidden=true;
+scr.innerHTML='<p>Battle Pass</p><p></p><p>Nagrody trafiają na konto same.</p><div style="display:flex;flex-direction:column;gap:4px"></div><button>Wróć</button>';
+document.body.append(scr);
+const info=scr.children[1],list=scr.children[3];
+function draw(){const xp=save.xp||0,done=save.bp||0;info.textContent=done<REW.length?'XP: '+xp+' / '+total(done):'XP: '+xp;
+  list.innerHTML='';REW.forEach((r,i)=>{const p=document.createElement('p');p.textContent=(i<done?'✔ ':'')+'Nagroda '+(i+1)+': '+name(r)+' ('+total(i)+' XP, +'+need(i)+')';p.style.color=i<done?'#ffb02e':'';list.append(p)})}
+btn.onclick=()=>{draw();$('menu').hidden=true;scr.hidden=false};
+scr.lastChild.onclick=()=>{scr.hidden=true;$('menu').hidden=false};
+function addXP(n){save.xp=(save.xp||0)+n;save.bp=save.bp||0;let text=' +'+n+' XP.';
+  while(save.bp<REW.length&&save.xp>=total(save.bp)){let r=REW[save.bp++];
+    if(r==='skin'){const free=SK.map((x,i)=>i).filter(i=>!save.own.includes(i));if(free.length){const got=free[Math.random()*free.length|0];save.own.push(got);text+=' Battle Pass: skin '+SK[got][0]+'!';continue}r=500}
+    save.coins+=r;text+=' Battle Pass: +'+r+' monet!'}
+  persist();return text}
+/* wygrana z botami: łatwy 50, średni 100, ciężki 200 XP */
+const baseMenu=menu;menu=(t,x,r)=>{baseMenu(t,x,r);if(t==='Wygrana')$('msg').textContent+=addXP([50,100,200][dif])};
+/* wygrany duel: 50 XP (monety dolicza gra) */
+const baseNet=window.onNet;window.onNet=m=>{const won=m.over&&window.duelId===m.over.id&&m.over.winner===window.duelTeam;baseNet(m);if(won)$('msg').textContent+=addXP(50)};
 })();
