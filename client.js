@@ -253,3 +253,132 @@ let W=0,H=0;
   if(nw&&nh&&(nw!==W||nh!==H||c.clientWidth!==nw||c.clientHeight!==nh)){W=nw;H=nh;ren.setSize(W,H);cam.aspect=W/H;cam.updateProjectionMatrix()}
 })();
 })();
+
+/* ===== JĘZYKI: polski, English, Deutsch ===== */
+(()=>{
+const D=`Zaloguj się lub załóż konto, żeby zapisywać monety i skiny.|Log in or create an account to save coins and skins.|Melde dich an oder erstelle ein Konto, um Münzen und Skins zu speichern.
+Konto zapisuje się na tym urządzeniu i w tej przeglądarce.|The account is saved on this device and in this browser.|Das Konto wird auf diesem Gerät und in diesem Browser gespeichert.
+Hasło (min. 6 znaków)|Password (min. 6 characters)|Passwort (mind. 6 Zeichen)
+Zaloguj się|Log in|Anmelden
+Zarejestruj się|Sign up|Registrieren
+Graj jako gość|Play as guest|Als Gast spielen
+Grasz jako gość (postęp się nie zapisuje)|Playing as guest (progress is not saved)|Du spielst als Gast (kein Speichern)
+Grasz jako gość: to się nie zapisze!|You are a guest: this will not be saved!|Du bist Gast: das wird nicht gespeichert!
+Zalogowano jako|Logged in as|Angemeldet als
+Zapis na koncie|Saved to account|Gespeichert im Konto
+Wyloguj / zmień konto|Log out / switch account|Abmelden / Konto wechseln
+Zły nick lub hasło.|Wrong nick or password.|Falscher Name oder falsches Passwort.
+Ten nick jest już zajęty.|This nick is taken.|Dieser Name ist vergeben.
+Wyeliminuj 20 botów, zanim one wyeliminują ciebie.|Eliminate 20 bots before they eliminate you.|Schalte 20 Bots aus, bevor sie dich ausschalten.
+Liczba botów|Number of bots|Anzahl Bots
+Czułość myszy|Sensitivity|Empfindlichkeit
+Ustawienia celownika|Crosshair settings|Fadenkreuz
+Ustawienia ekranu|Screen layout|Bildschirm-Layout
+Skrzynki i skiny|Cases and skins|Kisten und Skins
+Sklep z bronią|Weapon shop|Waffenladen
+Ekwipunek|Loadout|Ausrüstung
+Poziom|Difficulty|Schwierigkeit
+Łatwy|Easy|Leicht
+Średni|Medium|Mittel
+Trudny|Hard|Schwer
+Grafika|Graphics|Grafik
+Ostra|Sharp|Scharf
+Najszybsza|Fastest|Am schnellsten
+Szybka|Fast|Schnell
+Muzyka|Music|Musik
+Twoje coins|Your coins|Deine Münzen
+Wróć do gry|Resume|Weiterspielen
+Zacznij od nowa|Restart|Neu starten
+Zagraj ponownie|Play again|Nochmal spielen
+Powrót do menu|Main menu|Hauptmenü
+Graj|Play|Spielen
+Kody|Codes|Codes
+Wróć|Back|Zurück
+Wpisz kod twórcy|Enter a creator code|Creator-Code eingeben
+Odbierz|Redeem|Einlösen
+Nieprawidłowy kod.|Invalid code.|Ungültiger Code.
+Ten kod został już wykorzystany.|This code was already used.|Code bereits benutzt.
+Dostajesz skin|You get the skin|Du bekommst den Skin
+Dostajesz|You get|Du bekommst
+Otwórz skrzynkę (200 coins)|Open a case (200 coins)|Kiste öffnen (200 Münzen)
+Twoje skiny|Your skins|Deine Skins
+kliknij, aby założyć|click to equip|zum Ausrüsten klicken
+Wypadł skin|You got the skin|Du hast den Skin
+Kupiona|Bought|Gekauft
+kupione|owned|gekauft
+za|for|für
+Kupiono|Bought|Gekauft
+Za mało coins.|Not enough coins.|Nicht genug Münzen.
+Karabin|Rifle|Gewehr
+Nóż|Knife|Messer
+Snajperka|Sniper|Scharfschütze
+Rewolwer|Revolver|Revolver
+Mina|Mine|Mine
+Miotacz ognia|Flamethrower|Flammenwerfer
+Duels online. Wybierz tryb.|Online duels. Choose a mode.|Online-Duelle. Modus wählen.
+Szukam graczy|Searching for players|Suche Spieler
+Anuluj szukanie|Cancel search|Suche abbrechen
+Wygrana!|Victory!|Sieg!
+Porażka|Defeat|Niederlage
+Wynik|Score|Ergebnis
+Poległeś|You died|Du bist gefallen
+Twój wynik|Your score|Dein Ergebnis
+Zdobyte coins|Coins earned|Verdiente Münzen
+Pauza|Paused|Pause
+Zabici|Kills|Kills
+Kille|Kills|Kills
+zgony|deaths|Tode
+graczy na arenie|players in arena|Spieler in der Arena
+przeładowanie|reloading|Nachladen
+granaty|grenades|Granaten
+szt.|left|Stk.
+Przeciwnik|Enemy|Gegner
+Zginąłeś|You died|Du bist gestorben
+Powrót na spawn|Back to spawn|Zurück zum Spawn
+ruch|move|Bewegen
+spacja|space|Leertaste
+skok|jump|Sprung
+ślizg|slide|Rutschen
+w biegu|while running|beim Laufen
+kucanie|crouch|Ducken
+strzał|shoot|Schießen
+celowanie|aim|Zielen
+karabin|rifle|Gewehr
+szybki nóż|quick knife|Schnellmesser
+podwójny skok|double jump|Doppelsprung
+nóż|knife|Messer
+cięcie|slash|Schnitt
+pchnięcie|stab|Stich
+rolka zmiana broni|wheel: switch weapon|Mausrad: Waffe wechseln
+granat|grenade|Granate
+pauza|pause|Pause
+LPM|LMB|LMT
+PPM|RMB|RMT
+Potrzebne są mysz i klawiatura.|Mouse and keyboard needed.|Maus und Tastatur nötig.
+ATAK|FIRE|FEUER
+SKOK|JUMP|SPRUNG
+ŚLIZG|SLIDE|SLIDE
+KUC|DUCK|DUCK
+NÓŻ|KNIFE|MESSER
+GRAN|NADE|GRAN
+Przeciągnij przyciski i joystick|Drag the buttons and joystick|Knöpfe und Joystick ziehen
+Zapisz|Save|Speichern
+Domyślne|Default|Standard
+Język|Language|Sprache`.split('\n').map(l=>l.split('|')).sort((a,b)=>b[0].length-a[0].length);
+const R=D.map(d=>[new RegExp('(?<![\\p{L}])'+d[0].replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+(/\p{L}$/u.test(d[0])?'(?![\\p{L}])':''),'gu'),d]);
+let lang='pl';try{lang=localStorage.getItem('so_lang')||'pl'}catch(e){}
+const col={en:1,de:2},tr=t=>{const i=col[lang];if(!i)return t;const hit=[];let o=t;R.forEach(([r,d],n)=>{o=o.replace(r,()=>{hit.push(d[i]);return '\u0001'+(hit.length-1)+'\u0002'})});return o.replace(/\u0001(\d+)\u0002/g,(m,n)=>hit[n])};
+function node(n){if(n.parentElement&&n.parentElement.closest('#feed,script,style'))return;
+  if(n.nodeValue!==n.out)n.src=n.nodeValue;const v=tr(n.src);n.out=v;if(n.nodeValue!==v)n.nodeValue=v}
+function walk(x){if(x.nodeType===3)return node(x);if(x.nodeType!==1)return;
+  if(x.placeholder){if(!x.srcPh)x.srcPh=x.placeholder;x.placeholder=tr(x.srcPh)}x.childNodes.forEach(walk)}
+new MutationObserver(list=>{for(const m of list){if(m.type==='characterData')node(m.target);else m.addedNodes.forEach(walk)}}).observe(document.body,{subtree:true,childList:true,characterData:true});
+
+const box=document.createElement('div');box.className='scr';box.hidden=true;box.style.cssText='z-index:10;background:#0d1a23';
+box.innerHTML='<p>Język</p><button data-l="pl">Polski</button><button data-l="en">English</button><button data-l="de">Deutsch</button><button class="alt">Wróć</button>';
+document.body.append(box);
+const mark=()=>box.querySelectorAll('[data-l]').forEach(b=>b.className=b.dataset.l===lang?'':'alt');
+box.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.dataset.l){lang=b.dataset.l;try{localStorage.setItem('so_lang',lang)}catch(e){}mark();walk(document.body)}else box.hidden=true});
+for(const id of['menu','auth']){const b=document.createElement('button');b.className='alt';b.textContent='🌐 Język';b.onclick=()=>{mark();box.hidden=false};document.getElementById(id).append(b)}
+walk(document.body);
+})();
