@@ -101,7 +101,9 @@ ds.innerHTML='<p>Duels online. Wybierz tryb.</p><button data-n="1">1v1</button><
 document.body.append(ds);
 let match=null,score=[0,0],main=null,queued=false;
 const modes=ds.querySelectorAll('[data-n]');
-const searching=v=>{queued=v;modes.forEach(b=>b.disabled=v);$('dc').textContent=v?'Anuluj szukanie':'Wróć';if(!v)$('dm').textContent=''};
+const vb=document.createElement('div');vb.hidden=true;vb.style.cssText='display:flex;flex-direction:column;gap:8px';vb.innerHTML='<button data-map="arena">Mapa: Arena</button><button data-map="doki">Mapa: Doki</button>';$('dm').before(vb);
+const maps=vb.querySelectorAll('[data-map]');maps.forEach(b=>b.onclick=()=>{netSend({vote:b.dataset.map});maps.forEach(x=>x.className=x===b?'':'alt')});
+const searching=v=>{queued=v;if(!v){vb.hidden=true}modes.forEach(b=>b.disabled=v);$('dc').textContent=v?'Anuluj szukanie':'Wróć';if(!v)$('dm').textContent=''};
 db.onclick=()=>{$('menu').hidden=true;ds.hidden=false;searching(false)};
 modes.forEach(b=>b.onclick=()=>{if(!room||!room.connected()){$('dm').textContent='Brak połączenia z serwerem.';return}searching(true);$('dm').textContent='Szukam graczy…';netSend({queue:+b.dataset.n})});
 $('dc').onclick=()=>{if(queued){netSend({queue:0});searching(false)}else{ds.hidden=true;$('menu').hidden=false}};
@@ -114,15 +116,18 @@ function startDuel(m){
   note('Mecz '+m.mode+'v'+m.mode+'! Kliknij, aby sterować myszą');
 }
 const basePlace=place;
-place=()=>{if(!window.duelId)return basePlace();const t=match.team;P.p.set(t?13:-13,0,(match.slot-1)*3.5);P.v.set(0,0,0);yaw=t?Math.PI/2:-Math.PI/2;pitch=0};
+place=()=>{if(!window.duelId)return basePlace();const t=match.team;P.p.set(t?19:-19,0,(match.slot-1)*3.5);P.v.set(0,0,0);yaw=t?Math.PI/2:-Math.PI/2;pitch=0};
 const baseLeave=leaveMP;
-leaveMP=()=>{baseLeave();if(window.duelId){window.duelId=0;match=null;solids.splice(0,solids.length,...main);arena.visible=true;duelMap.visible=false;ren.shadowMap.needsUpdate=true}};
+leaveMP=()=>{baseLeave();if(window.duelId){window.duelId=0;match=null;solids.splice(0,solids.length,...main);arena.visible=grid.visible=true;duelMap.visible=false;ren.shadowMap.needsUpdate=true}};
 const goHome=$('home').onclick;$('home').onclick=()=>{goHome();db.hidden=false;for(const i of['arm','shop','set','codes','duels'])$(i).hidden=true;$('menu').hidden=false};
 const baseMenu=menu;menu=(t,x,r)=>{baseMenu(t,x,r);db.hidden=r;if(t==='Wygrana'){$('home').onclick();$('msg').textContent='Wygrana! '+x}};
 function result(title,text){$('home').onclick();if(document.pointerLockElement)document.exitPointerLock();$('msg').textContent=title+' '+text}
 window.onNet=m=>{
   if(m.queue&&queued)$('dm').textContent='Szukam graczy: '+m.queue.have+' / '+m.queue.need;
-  if(m.match)startDuel(m.match);
+  if(m.vote&&queued){vb.hidden=false;maps.forEach(x=>x.className='alt');$('dm').textContent='Zagłosuj na mapę (15 s)'}
+  if(m.tally&&queued)$('dm').textContent='Głosy: Arena '+m.tally.arena+', Doki '+m.tally.doki;
+  if(m.cancel){searching(false);$('dm').textContent='Ktoś wyszedł. Wybierz tryb ponownie.'}
+  if(m.match){const d=DUEL[m.match.map]||DUEL.arena;duelSolids=d.s;duelMap=d.mesh;startDuel(m.match);grid.visible=false}
   if(m.score&&match){score=m.score;
     /* nowa runda: wszyscy na swoje spawny */
     hp=100;hurt=0;am=fullAmmo();reload=0;burst=fire=false;nades=3;deadT=0;safe=1.5;nl.forEach(n=>scene.remove(n.m));nl=[];place();note('Powrót na spawn')}
@@ -368,6 +373,11 @@ Przeciągnij przyciski i joystick|Drag the buttons and joystick|Knöpfe und Joys
 Zapisz|Save|Speichern
 Domyślne|Default|Standard
 Ultra-ultra-giga szybkie|Ultra-ultra-giga fast|Ultra-ultra-mega schnell
+Zagłosuj na mapę (15 s)|Vote for a map (15 s)|Stimme für eine Karte (15 s)
+Mapa|Map|Karte
+Głosy|Votes|Stimmen
+Doki|Docks|Hafen
+Ktoś wyszedł. Wybierz tryb ponownie.|Someone left. Pick a mode again.|Jemand ist gegangen. Wähle erneut.
 Język|Language|Sprache
 Nagroda|Reward|Belohnung
 Sezon|Season|Saison
@@ -451,7 +461,7 @@ const fancy=arena.material;
 function apply(){const v=+q.value,ultra=v<.4;
   ren.shadowMap.enabled=!ultra;ren.shadowMap.needsUpdate=!ultra;
   ren.toneMapping=ultra?T.NoToneMapping:T.ACESFilmicToneMapping;
-  arena.material=duelMap.material=ultra?vmat:fancy;
+  arena.material=ultra?vmat:fancy;for(const k in DUEL)DUEL[k].mesh.material=arena.material;
   scene.traverse(x=>{if(x.material)x.material.needsUpdate=true});
   ren.setPixelRatio(v);size();
   try{localStorage.setItem('so_gfx',q.value)}catch(e){}}

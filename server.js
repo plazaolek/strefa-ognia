@@ -49,7 +49,7 @@ async function api(path,b){
 const shim=`<script>(()=>{let id=null,ws,others={},mine={};
 const auth=()=>{if(ws.readyState===1)ws.send(JSON.stringify({auth:window.authToken||null,nick:window.localNick||null}))};window.netAuth=auth;
 const connect=()=>{ws=new WebSocket(location.origin.replace(/^http/,'ws'));ws.onopen=auth;
-ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.reset)others={};else if(m.queue||m.match||m.score||m.over){if(window.onNet)window.onNet(m)}else if(m.id)id=m.id;else if(m.nick)window.myNick=m.nick;else if(m.g)others[m.p]=m.g;else delete others[m.p]};
+ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.reset)others={};else if(m.queue||m.match||m.score||m.over||m.vote||m.tally||m.cancel){if(window.onNet)window.onNet(m)}else if(m.id)id=m.id;else if(m.nick)window.myNick=m.nick;else if(m.g)others[m.p]=m.g;else delete others[m.p]};
 ws.onclose=()=>{id=null;others={};if(window.onNet)window.onNet({lost:1});setTimeout(connect,2000)}};connect();
 window.netSend=o=>{if(ws.readyState===1)ws.send(JSON.stringify(o))};
 const room={connected:()=>!!id&&ws.readyState===1,
@@ -83,10 +83,18 @@ const all=(msg,room)=>{for(const c of wss.clients)if(c.room===room&&c.id!==msg.p
 function guestNick(){const used=new Set([...wss.clients].map(c=>c.guest));let n=1;while(used.has(n))n++;return n}
 function clear(ws){if(state.delete(ws.id))all({p:ws.id,g:null},ws.room)}
 function queueInfo(n){for(const c of queues[n])tell(c,{queue:{n,have:queues[n].length,need:n*2}})}
-function dequeue(ws){for(const n of[1,2,3]){const i=queues[n].indexOf(ws);if(i>=0){queues[n].splice(i,1);queueInfo(n)}}}
+function dequeue(ws){dropVote(ws);for(const n of[1,2,3]){const i=queues[n].indexOf(ws);if(i>=0){queues[n].splice(i,1);queueInfo(n)}}}
+function dropVote(ws){const v=ws.pending;if(!v)return;clearTimeout(v.timer);for(const c of v.players){c.pending=null;if(c!==ws)tell(c,{cancel:1})}}
+function tally(v){const t={arena:0,doki:0};for(const x of v.votes.values())t[x]++;return t}
 function startMatch(n){
-  const players=queues[n].splice(0,n*2),m={id:++lastMatch,goal:n*5,score:[0,0],players:new Set(players)};matches.set(m.id,m);
-  players.forEach((c,i)=>{clear(c);c.room=m.id;c.team=i%2;c.d=0;tell(c,{reset:1});tell(c,{match:{id:m.id,mode:n,team:c.team,slot:i>>1,goal:m.goal}})});
+  const v={n,players:queues[n].splice(0,n*2),votes:new Map()};
+  for(const c of v.players){c.pending=v;tell(c,{vote:{n}})}
+  v.timer=setTimeout(()=>launch(v),15000);
+}
+function launch(v){
+  clearTimeout(v.timer);const t=tally(v),map=t.doki>t.arena?'doki':t.arena>t.doki?'arena':Math.random()<.5?'arena':'doki';
+  const n=v.n,m={id:++lastMatch,goal:n*5,score:[0,0],players:new Set(v.players)};matches.set(m.id,m);
+  v.players.forEach((c,i)=>{c.pending=null;clear(c);c.room=m.id;c.team=i%2;c.d=0;tell(c,{reset:1});tell(c,{match:{id:m.id,mode:n,team:c.team,slot:i>>1,goal:m.goal,map}})});
 }
 function finish(m,winner){
   matches.delete(m.id);
@@ -111,7 +119,8 @@ wss.on('connection',ws=>{
       const n=String(m.nick||'');
       if(!persistent&&!s&&/^[a-z0-9_ąćęłńóśźż]{3,16}$/i.test(n)&&!/^player\d*$/i.test(n)&&![...wss.clients].some(c=>c!==ws&&c.nick&&c.nick.toLowerCase()===n.toLowerCase()))ws.nick=n;
       return}
-    if('queue' in m){dequeue(ws);const n=m.queue;if(!ws.room&&[1,2,3].includes(n)){queues[n].push(ws);queueInfo(n);if(queues[n].length>=n*2)startMatch(n)}return}
+    if('vote' in m){const v=ws.pending;if(v&&(m.vote==='arena'||m.vote==='doki')){v.votes.set(ws,m.vote);for(const c of v.players)tell(c,{tally:tally(v)});if(v.votes.size===v.players.length)launch(v)}return}
+    if('queue' in m){dequeue(ws);const n=m.queue;if(!ws.room&&!ws.pending&&[1,2,3].includes(n)){queues[n].push(ws);queueInfo(n);if(queues[n].length>=n*2)startMatch(n)}return}
     const g=m.g;
     if(g&&typeof g==='object'){
       if((g.m||0)!==ws.room)return;
