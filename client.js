@@ -458,3 +458,20 @@ function apply(){const v=+q.value,ultra=v<.4;
 q.onchange=apply;
 try{const s=localStorage.getItem('so_gfx');if(s){q.value=s;if(q.value===s)apply()}}catch(e){}
 })();
+
+/* ===== LUNETA SNAJPERKI ===== */
+(()=>{
+const sc=$('scope');
+sc.style.background='radial-gradient(circle,transparent 39.5vmin,#000 40vmin)';
+let t='';
+for(let i=1;i<=6;i++){const p=i*7,w=i%2?3:5;
+  t+=`M${-w} ${p}H${w}`;                                /* podziałka w dół */
+  if(i<=4)t+=`M${p} -2V2M${-p} -2V2M-2 ${-p}H2`;}       /* na boki i w górę */
+sc.innerHTML=`<svg viewBox="-100 -100 200 200" style="position:absolute;left:50%;top:50%;width:80vmin;height:80vmin;transform:translate(-50%,-50%)">
+<circle r="98" fill="none" stroke="#000" stroke-width="5"/><circle r="94" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="4"/>
+<path d="M-100 0H100M0 -100V100${t}" stroke="#000" stroke-width=".7" fill="none"/>
+<path d="M-100 0H-52M52 0H100M0 -100V-52M0 52V100" stroke="#000" stroke-width="3"/>
+<circle r=".9" fill="#ff2020"/></svg>`;
+/* w lunecie zwykły celownik znika, po wyjściu wraca */
+const st=document.createElement('style');st.textContent='#scope:not([hidden])~#x{display:none}';document.head.append(st);
+})();
