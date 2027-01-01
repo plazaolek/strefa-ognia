@@ -52,17 +52,19 @@ function enter(data){
 }
 async function sign(url){
   $('ae').textContent='Chwila…';
-  try{const j=online?await post(url,{nick:$('an').value,pass:$('ap').value}):await localSign(url);token=j.token||null;nick=j.nick;acc=nick.toLowerCase();$('ap').value='';enter(j.data)}
+  try{const j=online?await post(url,{nick:$('an').value,pass:$('ap').value}):await localSign(url);token=j.token||null;nick=j.nick;acc=nick.toLowerCase();$('ap').value='';if(!online)try{localStorage.setItem('so_me',acc)}catch(e){}enter(j.data)}
   catch(e){$('ae').textContent=e.message}
 }
 $('al').onclick=()=>sign('/api/login');
 $('ar').onclick=()=>sign('/api/register');
-$('ag').onclick=()=>{token=nick=null;enter(null)};
+$('ag').onclick=()=>{try{localStorage.removeItem('so_me')}catch(e){}token=nick=null;enter(null)};
 $('ap').onkeydown=e=>{if(e.key==='Enter')sign('/api/login')};
-out.onclick=()=>{upload();location.reload()};
+out.onclick=()=>{try{localStorage.removeItem('so_me')}catch(e){}upload();location.reload()};
 addEventListener('pagehide',upload);
 ['al','ar'].forEach(i=>$(i).disabled=true);
 fetch('/api/info').then(r=>r.json()).then(i=>{online=i.persistent;['al','ar'].forEach(i=>$(i).disabled=false);
+  /* pamiętaj zalogowane konto po odświeżeniu */
+  if(!online){let k=null;try{k=localStorage.getItem('so_me')}catch(e){}const u=k&&load()[k];if(u){token=null;nick=u.nick;acc=k;enter(u.data)}}
   if(!online)$('ae').textContent='Konto zapisuje się na tym urządzeniu i w tej przeglądarce.'});
 
 /* kody twórcy: lista kodów jest tylko na serwerze */
@@ -423,7 +425,7 @@ const info=scr.querySelector('h2').parentNode.children[2],bar=scr.querySelector(
 const icon=r=>r==='skin'?'<div class="skin">?</div>':'<div class="coin">$</div>';
 let sel=0;
 function draw(){const xp=save.xp||0,done=save.bp||0,next=done<REW.length,from=done?total(done-1):0;
-  info.textContent=next?'XP: '+xp+' / '+total(done):'XP: '+xp;
+  info.textContent=(next?'XP: '+xp+' / '+total(done):'XP: '+xp)+(window.saveInfo?' · '+window.saveInfo():'');
   bar.style.width=(next?Math.min(100,(xp-from)/(total(done)-from)*100):100)+'%';
   row.innerHTML='';REW.forEach((r,i)=>{const b=document.createElement('button');b.className='card'+(i<done?' got':'')+(i===sel?' on':'');
     b.innerHTML=icon(r)+'<span>'+(r==='skin'?'Skin':r)+'</span><b>'+(i+1)+'</b><em>'+(i<done?'✔':'🔒')+'</em>';b.onclick=()=>{sel=i;draw()};row.append(b)});
