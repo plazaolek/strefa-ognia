@@ -399,21 +399,21 @@ const REW=[200,300,'skin',600,'skin',1500,'skin',5000],need=i=>200*2**i,total=i=
 const name=r=>r==='skin'?'losowy skin':r+' monet';
 const btn=document.createElement('button');btn.className='alt';btn.textContent='Battle Pass';$('openq').after(btn);
 const css=document.createElement('style');css.textContent=`
-#bp{justify-content:safe center;background:radial-gradient(circle at 70% 25%,#2a8fe0,#0f3f86 45%,#081b3d);gap:14px;padding:3vh 3vw}
-#bp h2{margin:0;font-size:clamp(34px,6vw,64px);line-height:1;font-style:italic;text-shadow:0 3px 0 #0006}
+#bp{justify-content:safe center;background:radial-gradient(circle at 70% 25%,#b35400,#3a1c05 40%,#0b0908 75%);gap:14px;padding:3vh 3vw}
+#bp h2{margin:0;color:#ff9a1f;font-size:clamp(34px,6vw,64px);line-height:1;font-style:italic;text-shadow:0 3px 0 #0006}
 #bp .top{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:stretch}
-#bp .xp{width:min(420px,100%);height:14px;background:#0007;border-radius:7px;overflow:hidden;margin-top:8px}#bp .xp i{display:block;height:100%;background:linear-gradient(90deg,#9dff5c,#e8ff5c)}
-#bp .big{width:min(300px,100%);height:min(34vh,260px);min-height:170px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border:4px solid #fff;border-radius:6px;background:linear-gradient(160deg,#7fd6ff,#2563c9 60%,#132f6b);font-size:24px;font-weight:800;text-align:center;text-shadow:0 2px 3px #000}
+#bp .xp{width:min(420px,100%);height:14px;background:#0007;border-radius:7px;overflow:hidden;margin-top:8px}#bp .xp i{display:block;height:100%;background:linear-gradient(90deg,#ff6a00,#ffc21a)}
+#bp .big{width:min(300px,100%);height:min(34vh,260px);min-height:170px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border:4px solid #ff8a00;border-radius:6px;background:linear-gradient(160deg,#ff9d2e,#7a3300 55%,#120d09);font-size:24px;font-weight:800;text-align:center;text-shadow:0 2px 3px #000}
 #bp .row{display:flex;gap:8px;overflow-x:auto;padding:8px 4px 4px;flex:none}
-#bp .card{position:relative;flex:1 0 92px;height:132px;width:auto;clip-path:none;padding:0;border:3px solid #6fc3ff66;border-radius:6px;background:linear-gradient(170deg,#3fa6ee,#1c56ac 65%,#123874);color:#fff;font-size:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
-#bp .card.on{border-color:#fff;transform:translateY(-6px);box-shadow:0 6px 16px #0008}
-#bp .card.got{background:linear-gradient(170deg,#6bd16b,#23803f 70%,#155a2c)}
+#bp .card{position:relative;flex:1 0 92px;height:132px;width:auto;clip-path:none;padding:0;border:3px solid #ff8a0066;border-radius:6px;background:linear-gradient(170deg,#3a2a1c,#1a120b 65%,#0b0908);color:#fff;font-size:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+#bp .card.on{border-color:#ffb02e;transform:translateY(-6px);box-shadow:0 6px 16px #0008}
+#bp .card.got{background:linear-gradient(170deg,#ff9a1f,#c25400 70%,#6e2c00)}
 #bp .card b{position:absolute;bottom:0;left:0;right:0;background:#0008;font-size:17px}
 #bp .card em{position:absolute;top:2px;right:6px;font-style:normal;font-size:18px}
 #bp .coin{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6b0,#ffc328 55%,#c27c00);border:4px solid #ffe27a;box-shadow:0 3px 6px #0007;display:flex;align-items:center;justify-content:center;color:#8a5200;font-size:24px;font-weight:800;text-shadow:none}
-#bp .skin{width:52px;height:40px;border-radius:8px;transform:rotate(-12deg);background:linear-gradient(135deg,#ff3fd0,#7a3cff 50%,#27e0ff);box-shadow:0 3px 8px #0007;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;color:#fff}
+#bp .skin{width:52px;height:40px;border-radius:8px;transform:rotate(-12deg);background:linear-gradient(135deg,#ffd23f,#ff6a00 50%,#1a120b);box-shadow:0 3px 8px #0007;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;color:#fff}
 #bp .big .coin,#bp .big .skin{zoom:1.9}
-#bp>button{width:200px}`;
+#bp>button{width:200px;background:#ff8a00;color:#0b0908}`;
 document.head.append(css);
 const scr=document.createElement('div');scr.className='scr';scr.id='bp';scr.hidden=true;
 scr.innerHTML='<div class="top"><div><h2>BATTLE PASS</h2><p>Sezon 1</p><p></p><div class="xp"><i></i></div><p>Nagrody trafiają na konto same.</p></div><div class="big"></div></div><div class="row"></div><button>Wróć</button>';
