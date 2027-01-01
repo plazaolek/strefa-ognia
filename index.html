@@ -368,6 +368,8 @@ if(!blocked(nx,P.p.z,P.p.y,.35))P.p.x=nx;else P.v.x=0;
 if(!blocked(P.p.x,nz,P.p.y,.35))P.p.z=nz;else P.v.z=0;
 const fl=floorAt(P.p.x,P.p.z,P.p.y);P.p.y+=P.v.y*dt;for(const s of solids)if(s.y0&&P.v.y>0&&P.p.x>s.x0-.3&&P.p.x<s.x1+.3&&P.p.z>s.z0-.3&&P.p.z<s.z1+.3&&P.p.y<s.y0&&P.p.y+1.75>s.y0){P.p.y=s.y0-1.75;P.v.y=0}
 if(P.p.y<=fl){P.p.y=fl;P.v.y=0}
+/* trampoliny z opon na arenie multiplayer: wyrzut jak z satchela */
+if(mp&&!window.duelId&&P.p.y>.9&&P.p.y<=1.1&&[[-16,30],[16,-30],[26,0],[-26,28]].some(([x,z])=>Math.abs(P.p.x-x)<.9&&Math.abs(P.p.z-z)<.9)){P.v.y=19;slide=0;snd(320,.25,.12)}
 const sliding=slide>0,mv=Math.hypot(P.v.x,P.v.z);
 eye+=((sliding?.85:crouch?1.05:1.65)-eye)*Math.min(1,dt*12);if(ground&&!sliding)bob+=dt*mv*1.5;
 const amp=ground&&!sliding?Math.min(1,mv/6):0;
