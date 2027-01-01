@@ -365,6 +365,7 @@ GRAN|NADE|GRAN
 Przeciągnij przyciski i joystick|Drag the buttons and joystick|Knöpfe und Joystick ziehen
 Zapisz|Save|Speichern
 Domyślne|Default|Standard
+Ultra-ultra-giga szybkie|Ultra-ultra-giga fast|Ultra-ultra-mega schnell
 Język|Language|Sprache
 Nagroda|Reward|Belohnung
 Sezon|Season|Saison
@@ -439,4 +440,19 @@ function addXP(n){save.xp=(save.xp||0)+n;save.bp=save.bp||0;let text=' +'+n+' XP
 const baseMenu=menu;menu=(t,x,r)=>{baseMenu(t,x,r);if(t==='Wygrana')$('msg').textContent+=addXP([50,100,200][dif])};
 /* wygrany duel: 50 XP (monety dolicza gra) */
 const baseNet=window.onNet;window.onNet=m=>{const won=m.over&&window.duelId===m.over.id&&m.over.winner===window.duelTeam;baseNet(m);if(won)$('msg').textContent+=addXP(50)};
+})();
+
+/* ===== GRAFIKA: ULTRA SZYBKA ===== */
+(()=>{
+const q=$('q'),o=document.createElement('option');o.value='0.35';o.textContent='Ultra-ultra-giga szybkie';q.append(o);
+const fancy=arena.material;
+function apply(){const v=+q.value,ultra=v<.4;
+  ren.shadowMap.enabled=!ultra;ren.shadowMap.needsUpdate=!ultra;
+  ren.toneMapping=ultra?T.NoToneMapping:T.ACESFilmicToneMapping;
+  arena.material=duelMap.material=ultra?vmat:fancy;
+  scene.traverse(x=>{if(x.material)x.material.needsUpdate=true});
+  ren.setPixelRatio(v);size();
+  try{localStorage.setItem('so_gfx',q.value)}catch(e){}}
+q.onchange=apply;
+try{const s=localStorage.getItem('so_gfx');if(s){q.value=s;if(q.value===s)apply()}}catch(e){}
 })();
